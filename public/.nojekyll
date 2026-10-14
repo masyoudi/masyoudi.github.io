@@ -1,0 +1,3 @@
+# Bypasses Jekyll so underscore directories (_assets, _fonts, _static) are served.
+# With the Actions deploy flow Jekyll is already skipped; this is a safeguard if Pages
+# is ever pointed at a branch instead.

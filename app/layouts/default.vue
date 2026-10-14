@@ -1,0 +1,58 @@
+<script setup lang="ts">
+const route = useRoute();
+
+function isActive(path: string) {
+  return path === '/' ? route.path === '/' : route.path.startsWith(path);
+}
+</script>
+
+<template>
+  <div class="w-full min-h-svh flex flex-col bg-default text-default">
+    <header class="sticky top-4 z-40 mt-4 px-4">
+      <div class="glass mx-auto w-full max-w-7xl h-14 flex items-center gap-4 rounded-xl border border-default dark:border-accented shadow-xs px-4">
+        <NuxtLink
+          to="/"
+          class="flex items-center"
+        >
+          <img
+            src="/_static/images/logo.png"
+            class="w-8"
+          >
+        </NuxtLink>
+        <nav
+          aria-label="Primary"
+          class="flex items-center gap-1 text-sm"
+        >
+          <UButton
+            to="/"
+            :variant="isActive('/') ? 'soft' : 'ghost'"
+            color="neutral"
+            size="sm"
+            label="Home"
+          />
+          <UButton
+            to="/tools"
+            :variant="isActive('/tools') ? 'soft' : 'ghost'"
+            color="neutral"
+            size="sm"
+            label="Tools"
+          />
+        </nav>
+        <div class="ml-auto flex items-center gap-1 sm:gap-2">
+          <SearchPalette />
+          <AppTheme />
+        </div>
+      </div>
+    </header>
+    <main class="flex-1">
+      <div class="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
+        <slot />
+      </div>
+    </main>
+    <footer class="border-t border-muted">
+      <div class="mx-auto w-full max-w-7xl px-4 h-14 flex items-center text-sm text-muted">
+        <p>Small tools that run entirely in your browser.</p>
+      </div>
+    </footer>
+  </div>
+</template>

@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+@import './colors';
+
+@import '@nuxt/ui';
+
+@theme {
+  /* IBM Plex Sans for interface and prose, IBM Plex Mono for code and data. Chosen for
+     technical legibility and a matched mono companion, not for novelty (see DESIGN.md). */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-2xs: 0 0 4px 1px rgba(0, 0, 0, 0.05);
+  --shadow-xs: 0 0 5px 1px rgba(0, 0, 0, 0.05);
+  --shadow: 0 0 5px 1px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 0 7px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 0 10px 3px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 0 20px 3px rgba(0, 0, 0, 0.05);
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+/* Global color variables */
+:root {
+  /* Text */
+  --ui-text-dimmed: #a0a7b7;
+  --ui-text-muted: #778097;
+  --ui-text-toned: #566078;
+  --ui-text: #354057;
+  --ui-text-highlighted: #172033;
+  --ui-text-inverted: #ffffff;
+
+  /* Background */
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #f7f8fb;
+  --ui-bg-elevated: #f6f7f9;
+  --ui-bg-accented: #f0f1f5;
+  --ui-bg-inverted: #172033;
+
+  /* Border */
+  --ui-border-muted: #f0f1f5;
+  --ui-border: #e8eaf0;
+  --ui-border-accented: #d8dbe5;
+  --ui-border-inverted: #172033;
+
+  /* Glass surfaces (chrome and interactive panels only; content stays opaque).
+     The 0.88 alpha is measured, not chosen by feel: at that value text-toned still clears
+     4.5:1 over the worst-case backdrop, and text-muted cannot, so muted text is banned on
+     glass. See test/palette-contrast.test.ts. */
+  --glass-bg: rgb(255 255 255 / 0.88);
+  --glass-blur: 12px;
+  --glass-highlight: rgb(255 255 255 / 0.7);
+}
+
+.dark {
+  /* Text */
+  --ui-text-dimmed: #626b80;
+  --ui-text-muted: #8d95aa;
+  --ui-text-toned: #b2b8c8;
+  --ui-text: #d5d9e4;
+  --ui-text-highlighted: #f0f2f7;
+  --ui-text-inverted: #10131b;
+
+  /* Background */
+  --ui-bg: #0b0d10;
+  --ui-bg-muted: #0b0d14;
+  --ui-bg-elevated: #181b26;
+  --ui-bg-accented: #202430;
+  --ui-bg-inverted: #f0f2f7;
+
+  /* Border */
+  --ui-border-muted: #1d212d;
+  --ui-border: #252a38;
+  --ui-border-accented: #343a4b;
+  --ui-border-inverted: #f0f2f7;
+
+  --glass-bg: rgb(19 22 32 / 0.88);
+  --glass-blur: 12px;
+  --glass-highlight: rgb(255 255 255 / 0.08);
+}
+
+@layer components {
+  /* Glass is the character of the shell: chrome and interactive panels. Content surfaces
+     (code output, inputs, the reading column) stay opaque so their contrast is provable. */
+  .glass {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  .glass-soft {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  /* Browsers without backdrop filtering get a solid surface instead of see-through text. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass,
+    .glass-soft {
+      background-color: var(--ui-bg);
+    }
+  }
+}
+
+/* Scrollbar */
+:root {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+  background-color: transparent;
+
+  @media screen and (max-width: 600px) {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #62759c46;
+  border-radius: 15px;
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #bac5dc;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: #bac5dc;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.scroll-mini::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.codeblock .shiki,
+.codeblock .shiki span {
+  background-color: transparent !important;
+}
+
+html.dark .codeblock .shiki,
+html.dark .codeblock .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}

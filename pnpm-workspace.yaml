@@ -1,0 +1,6 @@
+allowBuilds:
+  core-js-pure: false
+  esbuild: true
+  simple-git-hooks: false
+  unrs-resolver: false
+  vue-demi: false
