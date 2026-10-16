@@ -95,19 +95,27 @@ html {
 
   .glass {
     background-color: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
     box-shadow: inset 0 1px 0 0 var(--glass-highlight);
   }
 
   .glass-soft {
     background-color: var(--glass-bg-soft);
-    backdrop-filter: blur(12px) saturate(150%);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
     box-shadow: inset 0 1px 0 0 var(--glass-highlight);
   }
 
-  @supports not (backdrop-filter: blur(1px)) {
+  @supports (backdrop-filter: blur(1px)) {
+    .glass {
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    }
+
+    .glass-soft {
+      backdrop-filter: blur(12px) saturate(150%);
+    }
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .glass,
     .glass-soft {
       background-color: var(--ui-bg);
