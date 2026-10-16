@@ -7,7 +7,14 @@ function isActive(path: string) {
 </script>
 
 <template>
-  <div class="w-full min-h-svh flex flex-col bg-default text-default">
+  <div class="relative isolate w-full min-h-svh flex flex-col bg-default text-default">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+    >
+      <div class="page-backdrop absolute inset-0" />
+      <div class="page-grid absolute inset-0" />
+    </div>
     <header class="sticky top-4 z-40 mt-4 px-4">
       <div class="glass mx-auto w-full max-w-7xl h-14 flex items-center gap-4 rounded-xl border border-default dark:border-accented shadow-xs px-4">
         <NuxtLink
@@ -49,7 +56,7 @@ function isActive(path: string) {
         <slot />
       </div>
     </main>
-    <footer class="border-t border-muted">
+    <footer class="glass-soft border-t border-default">
       <div class="mx-auto w-full max-w-7xl px-4 h-14 flex items-center text-sm text-muted">
         <p>Small tools that run entirely in your browser.</p>
       </div>

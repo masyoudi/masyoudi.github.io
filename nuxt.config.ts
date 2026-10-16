@@ -51,14 +51,12 @@ export default defineNuxtConfig({
     },
     optimizeDeps: {
       include: [
-        '@internationalized/date',
-        '@tanstack/vue-virtual',
         '@vueuse/core',
         '@vueuse/components',
         'chroma-js',
         'tailwind-variants',
         'theme-colors',
-        'vue-imask',
+        'xss',
         'zod'
       ]
     }

@@ -1,10 +1,20 @@
 # masyoudi.github.io
 
+Small browser tools for everyday data chores. Every tool runs entirely in the browser with no uploads or server-side processing.
+
+## Tools
+
+- **JSON**: JSON to TypeScript, JSON Formatter, Go Struct and JSON, Rust Serde Struct and JSON, JSON and YAML
+- **Text Encoding**: Base64 Encode and Decode, URL Encode and Decode, UUID Generator and Inspector
+- **Inspect & Test**: JWT Decoder, Regex Tester, Unix Timestamp & Date Inspector
+- **Media**: Image Compression, Favicon Generator, Image to Base64, Color Palette Extractor, Image Resize
+
 ## Features
 
-- Nuxt application structure under `app/`.
-- Nuxt UI components and centralized theme customization.
-- Zod validation.
+- Nuxt 4 application structure under `app/` with static prerendering (`nuxt generate`).
+- Nuxt UI v4 components, Tailwind CSS v4, and dynamic `oklch` theme colors.
+- Client-side syntax highlighting powered by Shiki.
+- Sanitized HTML rendering via custom `v-html-safe` directive (`xss`).
 
 ## Requirements
 
@@ -42,14 +52,21 @@ pnpm preview
 pnpm generate
 pnpm lint
 pnpm lint:fix
-pnpm test
 pnpm exec vue-tsc --noEmit --pretty false
 ```
 
 ## Project structure
 
 ```text
-app/             Vue pages, layouts, components, composables, themes, and client utilities
-shared/          Runtime-neutral types and utilities
-config/          Environment example and theme generation configuration
+app/
+  assets/        Tailwind CSS v4 and generated theme color variables
+  components/    Shared tool shell, code block, upload, theme switcher, and command palette
+  directives/    Custom Vue directives (v-html-safe)
+  layouts/       Application layouts
+  pages/         Landing page and individual tool pages under /tools/*
+  plugins/       Nuxt plugins for global directive registration
+  types/         Global TypeScript declarations
+  utils/         General browser utilities (clipboard) and tool-specific logic under utils/tools/
+shared/          Shared color palette definitions
+config/          Environment example and build-time color variable generator
 ```

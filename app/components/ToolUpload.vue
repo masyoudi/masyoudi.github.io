@@ -2,7 +2,7 @@
 // Single upload surface for every tool that accepts files: drag and drop, click to browse,
 // and full keyboard support come from UFileUpload. The model is cleared after each pick so
 // the same file can be chosen twice in a row, and the page stays the single source of truth
-// for what was loaded (via the `select` event and the shared notice line).
+// for what was loaded via the `select` event.
 const props = defineProps<{
   accept: string;
   label: string;
@@ -12,9 +12,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  select: [file: File, multiple: boolean];
+  select: [file: File];
 }>();
 
+const toast = useToast();
 const files = ref<File[]>([]);
 
 watch(files, (list) => {
@@ -23,7 +24,14 @@ watch(files, (list) => {
   }
   const [first] = list;
   if (first) {
-    emit('select', first, list.length > 1);
+    if (list.length > 1) {
+      toast.add({
+        title: 'Multiple files dropped. Using the first one.',
+        color: 'warning',
+        icon: 'ph:warning-circle-bold'
+      });
+    }
+    emit('select', first);
   }
   files.value = [];
 });

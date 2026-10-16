@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { base64Decode, base64Encode } from '~/utils/tools/base64';
-import { copyToClipboard } from '~/utils/tools/clipboard';
-import { downloadTextFile } from '~/utils/tools/download';
+import { copyToClipboard, readFromClipboard } from '~/utils/clipboard';
+import { downloadTextFile, readUploadedTextFile } from '~/utils/tools/download';
 
 const sampleText = 'Hello, world! This is plain text with unicode: € ☃';
 const sampleB64 = 'SGFsbywgZHVuaWEhIFRoaXMgaXMgcGxhaW4gdGV4dCB3aXRoIHVuaWNvZGU6IOKCrCDimIM=';
 
 const direction = ref<'encode' | 'decode'>('encode');
 const input = ref('');
-const notice = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const directionItems = [
@@ -39,26 +38,16 @@ const errorMessage = computed(() => (result.value && !result.value.ok ? result.v
 
 function loadSample() {
   input.value = isEncode.value ? sampleText : sampleB64;
-  notice.value = 'Sample loaded.';
 }
 
 function clearAll() {
   input.value = '';
-  notice.value = 'Input cleared.';
 }
 
 async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text.trim() === '') {
-      notice.value = 'Clipboard is empty.';
-      return;
-    }
+  const text = await readFromClipboard();
+  if (text !== null) {
     input.value = text;
-    notice.value = 'Pasted from clipboard.';
-  }
-  catch {
-    notice.value = 'Clipboard access was denied. Paste with Ctrl+V instead.';
   }
 }
 
@@ -67,21 +56,9 @@ function openFilePicker() {
 }
 
 function onFileChosen(event: Event) {
-  const files = (event.target as HTMLInputElement).files;
-  if (!files || files.length === 0) {
-    return;
-  }
-  const file = files[0] as File;
-  const reader = new FileReader();
-  reader.onload = () => {
-    input.value = typeof reader.result === 'string' ? reader.result : '';
-    notice.value = `Loaded ${file.name}.`;
-  };
-  reader.onerror = () => {
-    notice.value = `Could not read ${file.name}.`;
-  };
-  reader.readAsText(file);
-  (event.target as HTMLInputElement).value = '';
+  readUploadedTextFile(event, (text) => {
+    input.value = text;
+  });
 }
 
 async function copyOutput() {
@@ -94,7 +71,6 @@ function downloadOutput() {
   }
   const filename = isEncode.value ? 'encoded.txt' : 'decoded.txt';
   downloadTextFile(filename, output.value);
-  notice.value = `Downloaded ${filename}.`;
 }
 
 const limits = [
@@ -131,53 +107,12 @@ const faqItems = [
   <ToolPage
     title="Base64 Encode and Decode"
     intro="Convert text to Base64 and back. Encoding is UTF-8 safe, decoding rejects malformed input, and everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >
-    <div class="mt-2 flex flex-wrap gap-2">
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        label="Load example"
-        @click="loadSample"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:clipboard-bold"
-        label="Paste"
-        @click="pasteFromClipboard"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:upload-simple-bold"
-        label="Upload .txt"
-        @click="openFilePicker"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:x-bold"
-        label="Clear"
-        @click="clearAll"
-      />
-      <input
-        ref="fileInput"
-        type="file"
-        accept=".txt,text/plain"
-        class="sr-only"
-        tabindex="-1"
-        aria-hidden="true"
-        @change="onFileChosen"
-      >
-    </div>
-
     <UCard
       variant="outline"
-      class="mt-6"
+      class="mt-2"
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Direction">
@@ -192,16 +127,71 @@ const faqItems = [
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section :aria-label="isEncode ? 'Plain text input' : 'Base64 input'">
-        <UFormField :label="isEncode ? 'Plain text input' : 'Base64 input'">
-          <UTextarea
-            id="b64-input"
-            v-model="input"
-            :rows="12"
-            :spellcheck="false"
-            :placeholder="isEncode ? 'Type or paste text here' : 'Paste Base64 here'"
-            class="w-full font-mono"
-          />
-        </UFormField>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <label
+            for="b64-input"
+            class="text-sm font-medium text-highlighted"
+          >
+            {{ isEncode ? 'Plain text input' : 'Base64 input' }}
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:file-bold"
+              label="Example"
+              class="min-h-8.5 px-2.5"
+              @click="loadSample"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:clipboard-bold"
+              label="Paste"
+              class="min-h-8.5 px-2.5"
+              @click="pasteFromClipboard"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:upload-simple-bold"
+              label="Upload"
+              class="min-h-8.5 px-2.5"
+              @click="openFilePicker"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:x-bold"
+              label="Clear"
+              class="min-h-8.5 px-2.5"
+              :disabled="!hasInput"
+              @click="clearAll"
+            />
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".txt,text/plain"
+              class="sr-only"
+              tabindex="-1"
+              aria-hidden="true"
+              @change="onFileChosen"
+            >
+          </div>
+        </div>
+        <UTextarea
+          id="b64-input"
+          v-model="input"
+          :rows="12"
+          :spellcheck="false"
+          :placeholder="isEncode ? 'Type or paste text here' : 'Paste Base64 here'"
+          class="w-full font-mono"
+          :ui="{ base: 'min-h-72 max-h-[28rem] font-mono text-sm leading-relaxed' }"
+        />
         <UAlert
           v-if="errorMessage"
           color="error"
@@ -214,46 +204,57 @@ const faqItems = [
       </section>
 
       <section :aria-label="isEncode ? 'Base64 output' : 'Decoded text output'">
-        <div class="mb-1.5 flex h-6 items-center justify-between">
-          <h2 class="text-sm font-medium text-toned">
-            {{ isEncode ? 'Base64 output' : 'Decoded text' }}
-          </h2>
-          <p
-            v-if="output !== ''"
-            class="text-xs text-muted"
-          >
-            {{ output.length }} {{ output.length === 1 ? 'character' : 'characters' }}
-          </p>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-medium text-highlighted">
+              {{ isEncode ? 'Base64 output' : 'Decoded text' }}
+            </h2>
+            <span
+              v-if="output !== ''"
+              class="rounded-md bg-elevated px-2 py-0.5 font-mono text-xs text-muted"
+            >
+              {{ output.length }} {{ output.length === 1 ? 'char' : 'chars' }}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              color="primary"
+              size="sm"
+              icon="ph:copy-simple-bold"
+              label="Copy"
+              class="min-h-8.5 px-3"
+              :disabled="output === ''"
+              @click="copyOutput"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:download-simple-bold"
+              label=".txt"
+              class="min-h-8.5 px-2.5"
+              :disabled="output === ''"
+              @click="downloadOutput"
+            />
+          </div>
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-72 items-center justify-center rounded-xl border border-accented bg-elevated/30 p-6 text-center text-sm text-muted"
         >
           <p>{{ isEncode ? 'Type text on the left to encode it here.' : 'Paste Base64 on the left to decode it here.' }}</p>
         </div>
         <pre
           v-else-if="output"
-          class="max-h-[28rem] min-h-72 overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed text-default wrap-break-word"
+          class="max-h-[28rem] min-h-72 overflow-auto rounded-xl border border-accented bg-elevated p-4 font-mono text-sm leading-relaxed text-default wrap-break-word"
         ><code>{{ output }}</code></pre>
+        <div
+          v-else
+          class="flex min-h-72 items-center justify-center rounded-xl border border-accented bg-elevated/20 p-6 text-center text-sm text-muted"
+        >
+          <p>Fix the input error on the left to view the decoded output.</p>
+        </div>
       </section>
-    </div>
-
-    <div class="mt-4 flex flex-wrap gap-2">
-      <UButton
-        color="primary"
-        icon="ph:copy-simple-bold"
-        label="Copy output"
-        :disabled="output === ''"
-        @click="copyOutput"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        label="Download .txt file"
-        :disabled="output === ''"
-        @click="downloadOutput"
-      />
     </div>
   </ToolPage>
 </template>

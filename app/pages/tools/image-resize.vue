@@ -20,7 +20,6 @@ const format = ref<CompressFormat>('jpeg');
 const quality = ref(80);
 const isBusy = ref(false);
 const errorMessage = ref('');
-const notice = ref('');
 
 const formatItems = [
   { label: 'JPEG', value: 'jpeg' },
@@ -84,7 +83,6 @@ async function takeFile(file: File | undefined) {
     format.value = FORMAT_BY_MIME[file.type] ?? 'jpeg';
     targetWidth.value = image.value.width;
     targetHeight.value = image.value.height;
-    notice.value = `Loaded ${file.name}. Type dimensions below. The preview follows automatically.`;
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Could not read this image.';
@@ -94,10 +92,7 @@ async function takeFile(file: File | undefined) {
   }
 }
 
-function onUploadSelect(file: File, multiple: boolean) {
-  if (multiple) {
-    notice.value = 'Multiple files dropped. Using the first one.';
-  }
+function onUploadSelect(file: File) {
   void takeFile(file);
 }
 
@@ -167,7 +162,6 @@ async function downloadResult() {
   }
   const filename = outputFilename(image.value.name, format.value, '-resized');
   downloadBlobFile(filename, result.value.blob);
-  notice.value = `Downloaded ${filename}.`;
 }
 
 function removeImage() {
@@ -182,7 +176,6 @@ function removeImage() {
   result.value = null;
   renderedKey.value = '';
   errorMessage.value = '';
-  notice.value = 'Image removed.';
 }
 
 watch([targetWidth, targetHeight, format, quality], () => {
@@ -235,7 +228,6 @@ const faqItems = [
   <ToolPage
     title="Image Resize"
     intro="Type exact dimensions and the preview follows automatically. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >

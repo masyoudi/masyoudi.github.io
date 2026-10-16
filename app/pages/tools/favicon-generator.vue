@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { APPLE_TOUCH_SIZE, ICO_SIZES, generateFavicon, loadSourceImage, revokeFavicon } from '~/utils/tools/favicon';
-import { copyToClipboard } from '~/utils/tools/clipboard';
-import type { FaviconSet, LoadedImage } from '~/utils/tools/favicon';
+import { copyToClipboard } from '~/utils/clipboard';
+import type { FaviconSet } from '~/utils/tools/favicon';
+import type { LoadedImage } from '~/utils/tools/image-compress';
 import { revokeImage } from '~/utils/tools/image-compress';
 import { downloadBlobFile } from '~/utils/tools/download';
 
@@ -9,7 +10,6 @@ const image = ref<LoadedImage | null>(null);
 const favicon = ref<FaviconSet | null>(null);
 const isBusy = ref(false);
 const errorMessage = ref('');
-const notice = ref('');
 
 async function takeFile(file: File | undefined) {
   if (!file) {
@@ -23,7 +23,6 @@ async function takeFile(file: File | undefined) {
     favicon.value = null;
     image.value = await loadSourceImage(file);
     favicon.value = await generateFavicon(image.value);
-    notice.value = 'Favicon set generated. Download the files below.';
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Could not process this image.';
@@ -33,10 +32,7 @@ async function takeFile(file: File | undefined) {
   }
 }
 
-function onUploadSelect(file: File, multiple: boolean) {
-  if (multiple) {
-    notice.value = 'Multiple files dropped. Using the first one.';
-  }
+function onUploadSelect(file: File) {
   void takeFile(file);
 }
 
@@ -46,7 +42,6 @@ function removeImage() {
   image.value = null;
   favicon.value = null;
   errorMessage.value = '';
-  notice.value = 'Image removed.';
 }
 
 function downloadIco() {
@@ -54,7 +49,6 @@ function downloadIco() {
     return;
   }
   downloadBlobFile('favicon.ico', favicon.value.ico);
-  notice.value = 'Downloaded favicon.ico.';
 }
 
 function downloadAppleTouch() {
@@ -63,7 +57,6 @@ function downloadAppleTouch() {
     return;
   }
   downloadBlobFile('apple-touch-icon.png', png.blob);
-  notice.value = 'Downloaded apple-touch-icon.png.';
 }
 
 async function copyHtml() {
@@ -113,7 +106,6 @@ const faqItems = [
   <ToolPage
     title="Favicon Generator"
     intro="Turn one image into a multi-size favicon.ico, an Apple touch icon, and the HTML snippet to include them. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >
@@ -179,39 +171,47 @@ const faqItems = [
         <div class="mt-4 flex flex-wrap gap-2">
           <UButton
             color="primary"
-            icon="ph:file-bold"
+            icon="ph:download-simple-bold"
             label="Download favicon.ico"
+            class="min-h-8.5"
             @click="downloadIco"
           />
           <UButton
             variant="outline"
             color="neutral"
-            icon="ph:file-bold"
+            icon="ph:download-simple-bold"
             :label="`Download apple-touch-icon.png (${APPLE_TOUCH_SIZE}px)`"
+            class="min-h-8.5"
             @click="downloadAppleTouch"
-          />
-          <UButton
-            variant="outline"
-            color="neutral"
-            icon="ph:copy-simple-bold"
-            label="Copy HTML snippet"
-            @click="copyHtml"
           />
           <UButton
             variant="outline"
             color="neutral"
             icon="ph:x-bold"
             label="Remove image"
+            class="min-h-8.5"
             @click="removeImage"
           />
         </div>
 
-        <h2 class="mb-1.5 mt-6 text-sm font-medium text-toned">
-          HTML snippet
-        </h2>
+        <div class="mt-6 mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-medium text-highlighted">
+            HTML snippet
+          </h2>
+          <UButton
+            variant="outline"
+            color="neutral"
+            size="sm"
+            icon="ph:copy-simple-bold"
+            label="Copy HTML snippet"
+            class="min-h-8.5 px-3"
+            @click="copyHtml"
+          />
+        </div>
         <CodeBlock
           :code="favicon.html"
           lang="html"
+          compact
         />
       </div>
       <div

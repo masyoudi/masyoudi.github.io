@@ -12,7 +12,6 @@ const image = ref<LoadedImage | null>(null);
 const result = ref<CompressResult | null>(null);
 const isBusy = ref(false);
 const errorMessage = ref('');
-const notice = ref('');
 
 const format = ref<CompressFormat>('jpeg');
 const quality = ref(80);
@@ -51,12 +50,9 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
-function clearResult(message: string) {
+function clearResult() {
   revokeImage(result.value);
   result.value = null;
-  if (message !== '') {
-    notice.value = message;
-  }
 }
 
 async function takeFile(file: File | undefined) {
@@ -70,7 +66,6 @@ async function takeFile(file: File | undefined) {
     revokeImage(result.value);
     result.value = null;
     image.value = await loadImageFile(file);
-    notice.value = `Loaded ${file.name}. Choose settings and compress.`;
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Could not read this image.';
@@ -80,10 +75,7 @@ async function takeFile(file: File | undefined) {
   }
 }
 
-function onUploadSelect(file: File, multiple: boolean) {
-  if (multiple) {
-    notice.value = 'Multiple files dropped. Using the first one.';
-  }
+function onUploadSelect(file: File) {
   void takeFile(file);
 }
 
@@ -100,7 +92,6 @@ async function compress() {
       quality: quality.value / 100,
       maxWidth: maxWidth.value
     });
-    notice.value = 'Compressed. Download the result below.';
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Compression failed.';
@@ -116,7 +107,6 @@ function downloadResult() {
   }
   const filename = outputFilename(image.value.name, format.value);
   downloadBlobFile(filename, result.value.blob);
-  notice.value = `Downloaded ${filename}.`;
 }
 
 function removeImage() {
@@ -125,12 +115,11 @@ function removeImage() {
   image.value = null;
   result.value = null;
   errorMessage.value = '';
-  notice.value = 'Image removed.';
 }
 
 watch([format, quality, maxWidth], () => {
   if (result.value) {
-    clearResult('Settings changed. Compress again for a fresh result.');
+    clearResult();
   }
 });
 
@@ -175,7 +164,6 @@ const faqItems = [
   <ToolPage
     title="Image Compression"
     intro="Shrink photos and screenshots by lowering quality or dimensions. Everything runs in your browser; nothing is uploaded."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >

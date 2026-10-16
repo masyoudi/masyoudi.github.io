@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from 'vue';
 import { applyReplace, findMatches, splitSegments } from '~/utils/tools/regex-tester';
-import { copyToClipboard } from '~/utils/tools/clipboard';
+import { copyToClipboard } from '~/utils/clipboard';
 
 interface Sample {
   label: string;
@@ -55,7 +55,6 @@ const mode = ref<'match' | 'replace'>('match');
 const sampleLabel = ref('');
 const text = ref('');
 const replacement = ref('$1');
-const notice = ref('');
 
 const flags = computed(() => [
   flagG.value ? 'g' : '',
@@ -119,14 +118,12 @@ function loadSample(label: string) {
   flagY.value = sample.flags.includes('y');
   text.value = sample.text;
   sampleLabel.value = label;
-  notice.value = `Sample loaded: ${label}.`;
 }
 
 function clearAll() {
   pattern.value = '';
   text.value = '';
   sampleLabel.value = '';
-  notice.value = 'Cleared.';
 }
 
 async function copyText(value: string, label: string) {
@@ -186,7 +183,6 @@ const faqItems = [
   <ToolPage
     title="Regex Tester"
     intro="Test a JavaScript regular expression against sample text, inspect every match and group, or preview a replacement. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >

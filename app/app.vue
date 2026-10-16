@@ -14,27 +14,6 @@ useSeoMeta({
 const cookieTheme = useCookie('__themecolor');
 const isValidColor = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(cookieTheme.value ?? '');
 
-const toast = useToast();
-const appToastBus = useAppToastBus();
-
-appToastBus.on('add', (payload) => {
-  const result = toast.add({ ...omit(payload, 'callback') });
-
-  payload.callback?.(result);
-});
-
-appToastBus.on('update', (payload) => {
-  toast.update(payload.id, { ...omit(payload, 'id') });
-});
-
-appToastBus.on('remove', (payload) => {
-  toast.remove(payload.id);
-});
-
-appToastBus.on('clear', () => {
-  toast.clear();
-});
-
 async function setThemeColor(value: string) {
   if (!import.meta.client) {
     return;

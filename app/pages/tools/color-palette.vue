@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { extractPalette, loadPaletteImage, mapClickToNatural, pickPixel } from '~/utils/tools/color-palette';
-import { copyToClipboard } from '~/utils/tools/clipboard';
+import { copyToClipboard } from '~/utils/clipboard';
 import type { PaletteColor } from '~/utils/tools/color-palette';
 import type { LoadedImage } from '~/utils/tools/image-compress';
 import { revokeImage } from '~/utils/tools/image-compress';
@@ -14,7 +14,7 @@ const pickedHex = ref<string | null>(null);
 const pickImage = ref<HTMLImageElement | null>(null);
 const isBusy = ref(false);
 const errorMessage = ref('');
-const notice = ref('');
+const toast = useToast();
 
 const viewItems = [
   { label: 'Auto palette', value: 'palette' },
@@ -44,7 +44,13 @@ async function takeFile(file: File | undefined) {
     image.value = await loadPaletteImage(file);
     previewUrl.value = URL.createObjectURL(file);
     palette.value = await extractPalette(image.value, colorCount.value);
-    notice.value = palette.value.length > 0 ? 'Palette extracted. Click a color to copy its hex.' : 'No opaque pixels found in this image.';
+    if (palette.value.length === 0) {
+      toast.add({
+        title: 'No opaque pixels found in this image.',
+        color: 'warning',
+        icon: 'ph:warning-circle-bold'
+      });
+    }
   }
   catch (err) {
     palette.value = [];
@@ -55,10 +61,7 @@ async function takeFile(file: File | undefined) {
   }
 }
 
-function onUploadSelect(file: File, multiple: boolean) {
-  if (multiple) {
-    notice.value = 'Multiple files dropped. Using the first one.';
-  }
+function onUploadSelect(file: File) {
   void takeFile(file);
 }
 
@@ -69,7 +72,6 @@ async function refreshPalette() {
   isBusy.value = true;
   try {
     palette.value = await extractPalette(image.value, colorCount.value);
-    notice.value = 'Palette refreshed.';
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Could not extract palette.';
@@ -97,15 +99,22 @@ function onPickClick(event: MouseEvent) {
     event.clientY - rect.top
   );
   if (!point) {
-    notice.value = 'Clicked outside the image area.';
+    toast.add({
+      title: 'Clicked outside the image area.',
+      color: 'warning',
+      icon: 'ph:warning-circle-bold'
+    });
     return;
   }
   try {
     pickedHex.value = pickPixel(image.value.bitmap, point);
-    notice.value = `Picked ${pickedHex.value}. Press Copy to put it on the clipboard.`;
   }
   catch (err) {
-    notice.value = err instanceof Error ? err.message : 'Could not sample this point.';
+    toast.add({
+      title: err instanceof Error ? err.message : 'Could not sample this point.',
+      color: 'error',
+      icon: 'ph:x-circle-bold'
+    });
   }
 }
 
@@ -117,8 +126,8 @@ function removeImage() {
   revokeImage(image.value);
   image.value = null;
   palette.value = [];
+  pickedHex.value = null;
   errorMessage.value = '';
-  notice.value = 'Image removed.';
 }
 
 watch(colorCount, () => {
@@ -173,7 +182,6 @@ const faqItems = [
   <ToolPage
     title="Color Palette Extractor"
     intro="Pull the dominant colors out of any image with shares and one-click hex copy. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >

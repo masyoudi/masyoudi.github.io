@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatSize, imageToDataUri } from '~/utils/tools/image-to-base64';
-import { copyToClipboard } from '~/utils/tools/clipboard';
+import { copyToClipboard } from '~/utils/clipboard';
 import type { ImageDataUri } from '~/utils/tools/image-to-base64';
 import { downloadTextFile } from '~/utils/tools/download';
 
@@ -9,7 +9,6 @@ const fileName = ref('');
 const previewUrl = ref<string | null>(null);
 const isBusy = ref(false);
 const errorMessage = ref('');
-const notice = ref('');
 
 async function takeFile(file: File | undefined) {
   if (!file) {
@@ -25,7 +24,6 @@ async function takeFile(file: File | undefined) {
     data.value = await imageToDataUri(file);
     fileName.value = file.name;
     previewUrl.value = URL.createObjectURL(file);
-    notice.value = 'Converted. Copy the data URI or download it as text.';
   }
   catch (err) {
     data.value = null;
@@ -36,10 +34,7 @@ async function takeFile(file: File | undefined) {
   }
 }
 
-function onUploadSelect(file: File, multiple: boolean) {
-  if (multiple) {
-    notice.value = 'Multiple files dropped. Using the first one.';
-  }
+function onUploadSelect(file: File) {
   void takeFile(file);
 }
 
@@ -57,7 +52,6 @@ function downloadUri() {
   const base = fileName.value.replace(/\.[^.]+$/, '') || 'image';
   const filename = `${base}-data-uri.txt`;
   downloadTextFile(filename, data.value.uri);
-  notice.value = `Downloaded ${filename}.`;
 }
 
 function removeImage() {
@@ -68,7 +62,6 @@ function removeImage() {
   data.value = null;
   fileName.value = '';
   errorMessage.value = '';
-  notice.value = 'Image removed.';
 }
 
 onUnmounted(() => {
@@ -111,7 +104,6 @@ const faqItems = [
   <ToolPage
     title="Image to Base64"
     intro="Turn an image into a data URI for embedding in CSS or HTML. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >

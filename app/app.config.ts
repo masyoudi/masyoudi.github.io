@@ -69,13 +69,14 @@ export default defineAppConfig({
       ]
     },
     card: {
-      variants: {
-        variant: {
-          outline: {
-            root: 'bg-(--glass-bg) backdrop-blur-md'
+      compoundVariants: [
+        {
+          variant: 'outline',
+          class: {
+            root: 'glass-soft bg-(--glass-bg-soft) backdrop-blur-md'
           }
         }
-      }
+      ]
     },
     formField: {
       slots: {
@@ -86,7 +87,7 @@ export default defineAppConfig({
       slots: {
         // Same glass form as the card, so twMerge drops the stock `bg-default`; the description
         // is toned instead of muted because muted cannot stay AA on a translucent surface.
-        base: 'border-accented bg-(--glass-bg) backdrop-blur-md border-dashed',
+        base: 'border-accented glass-soft bg-(--glass-bg-soft) backdrop-blur-md border-dashed',
         description: 'text-toned mt-1'
       }
     },
@@ -103,7 +104,7 @@ export default defineAppConfig({
     },
     popover: {
       slots: {
-        content: 'bg-(--glass-bg) backdrop-blur-md rounded-lg'
+        content: 'glass bg-(--glass-bg) backdrop-blur-md rounded-lg'
       }
     },
     input: {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { YamlConvertError, jsonToYaml, yamlToJson } from '~/utils/tools/json-yaml';
-import { copyToClipboard } from '~/utils/tools/clipboard';
-import { downloadTextFile } from '~/utils/tools/download';
+import { copyToClipboard, readFromClipboard } from '~/utils/clipboard';
+import { downloadTextFile, readUploadedTextFile } from '~/utils/tools/download';
 
 const sampleJson = '{"name":"Ada","active":true,"tags":["yaml","json"],"address":{"city":"London"}}';
 
@@ -19,7 +19,6 @@ const sampleYaml = [
 const direction = ref<'jsonToYaml' | 'yamlToJson'>('jsonToYaml');
 const indentChoice = ref<2 | 4>(2);
 const input = ref('');
-const notice = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const directionItems = [
@@ -61,26 +60,16 @@ const failure = computed(() => (result.value && !result.value.ok ? result.value 
 
 function loadSample() {
   input.value = isJsonToYaml.value ? sampleJson : sampleYaml;
-  notice.value = 'Sample loaded.';
 }
 
 function clearAll() {
   input.value = '';
-  notice.value = 'Input cleared.';
 }
 
 async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text.trim() === '') {
-      notice.value = 'Clipboard is empty.';
-      return;
-    }
+  const text = await readFromClipboard();
+  if (text !== null) {
     input.value = text;
-    notice.value = 'Pasted from clipboard.';
-  }
-  catch {
-    notice.value = 'Clipboard access was denied. Paste with Ctrl+V instead.';
   }
 }
 
@@ -89,21 +78,9 @@ function openFilePicker() {
 }
 
 function onFileChosen(event: Event) {
-  const files = (event.target as HTMLInputElement).files;
-  if (!files || files.length === 0) {
-    return;
-  }
-  const file = files[0] as File;
-  const reader = new FileReader();
-  reader.onload = () => {
-    input.value = typeof reader.result === 'string' ? reader.result : '';
-    notice.value = `Loaded ${file.name}.`;
-  };
-  reader.onerror = () => {
-    notice.value = `Could not read ${file.name}.`;
-  };
-  reader.readAsText(file);
-  (event.target as HTMLInputElement).value = '';
+  readUploadedTextFile(event, (text) => {
+    input.value = text;
+  });
 }
 
 async function copyOutput() {
@@ -116,7 +93,6 @@ function downloadOutput() {
   }
   const filename = isJsonToYaml.value ? 'converted.yaml' : 'converted.json';
   downloadTextFile(filename, output.value, isJsonToYaml.value ? 'text/yaml;charset=utf-8' : 'application/json;charset=utf-8');
-  notice.value = `Downloaded ${filename}.`;
 }
 
 const jsonToYamlLimits = [
@@ -159,53 +135,12 @@ const faqItems = [
   <ToolPage
     title="JSON and YAML"
     intro="Convert JSON to YAML and back, including multi-document files. Errors point at the exact line, and everything runs in your browser."
-    :notice="notice"
     :limits="isJsonToYaml ? jsonToYamlLimits : yamlToJsonLimits"
     :faq="faqItems"
   >
-    <div class="mt-2 flex flex-wrap gap-2">
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        label="Load example"
-        @click="loadSample"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:clipboard-bold"
-        label="Paste"
-        @click="pasteFromClipboard"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:upload-simple-bold"
-        label="Upload file"
-        @click="openFilePicker"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:x-bold"
-        label="Clear"
-        @click="clearAll"
-      />
-      <input
-        ref="fileInput"
-        type="file"
-        accept=".json,.yaml,.yml,.txt"
-        class="sr-only"
-        tabindex="-1"
-        aria-hidden="true"
-        @change="onFileChosen"
-      >
-    </div>
-
     <UCard
       variant="outline"
-      class="mt-6"
+      class="mt-2"
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Direction">
@@ -230,16 +165,71 @@ const faqItems = [
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section :aria-label="isJsonToYaml ? 'JSON input' : 'YAML input'">
-        <UFormField :label="isJsonToYaml ? 'JSON input' : 'YAML input'">
-          <UTextarea
-            id="yaml-input"
-            v-model="input"
-            :rows="14"
-            :spellcheck="false"
-            :placeholder="isJsonToYaml ? 'Paste JSON here' : 'Paste YAML here'"
-            class="w-full font-mono"
-          />
-        </UFormField>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <label
+            for="yaml-input"
+            class="text-sm font-medium text-highlighted"
+          >
+            {{ isJsonToYaml ? 'JSON input' : 'YAML input' }}
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:file-bold"
+              label="Example"
+              class="min-h-8.5 px-2.5"
+              @click="loadSample"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:clipboard-bold"
+              label="Paste"
+              class="min-h-8.5 px-2.5"
+              @click="pasteFromClipboard"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:upload-simple-bold"
+              label="Upload"
+              class="min-h-8.5 px-2.5"
+              @click="openFilePicker"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:x-bold"
+              label="Clear"
+              class="min-h-8.5 px-2.5"
+              :disabled="!hasInput"
+              @click="clearAll"
+            />
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".json,.yaml,.yml,.txt"
+              class="sr-only"
+              tabindex="-1"
+              aria-hidden="true"
+              @change="onFileChosen"
+            >
+          </div>
+        </div>
+        <UTextarea
+          id="yaml-input"
+          v-model="input"
+          :rows="16"
+          :spellcheck="false"
+          :placeholder="isJsonToYaml ? 'Paste JSON here' : 'Paste YAML here'"
+          class="w-full font-mono"
+          :ui="{ base: 'min-h-96 max-h-[32rem] font-mono text-sm leading-relaxed' }"
+        />
         <UAlert
           v-if="failure"
           color="error"
@@ -262,20 +252,43 @@ const faqItems = [
       </section>
 
       <section :aria-label="isJsonToYaml ? 'YAML output' : 'JSON output'">
-        <div class="mb-1.5 flex h-6 items-center justify-between">
-          <h2 class="text-sm font-medium text-toned">
-            {{ isJsonToYaml ? 'YAML output' : 'JSON output' }}
-          </h2>
-          <p
-            v-if="outputMeta !== ''"
-            class="text-xs text-muted"
-          >
-            {{ outputMeta }}
-          </p>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-medium text-highlighted">
+              {{ isJsonToYaml ? 'YAML output' : 'JSON output' }}
+            </h2>
+            <span
+              v-if="outputMeta !== ''"
+              class="rounded-md bg-elevated px-2 py-0.5 font-mono text-xs text-muted"
+            >
+              {{ outputMeta }}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              color="primary"
+              size="sm"
+              icon="ph:copy-simple-bold"
+              label="Copy"
+              class="min-h-8.5 px-3"
+              :disabled="output === ''"
+              @click="copyOutput"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:download-simple-bold"
+              :label="`Download ${isJsonToYaml ? '.yaml' : '.json'}`"
+              class="min-h-8.5 px-2.5"
+              :disabled="output === ''"
+              @click="downloadOutput"
+            />
+          </div>
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-accented bg-elevated/30 p-6 text-center text-sm text-muted"
         >
           <p>{{ isJsonToYaml ? 'Paste JSON on the left to convert it here.' : 'Paste YAML on the left to convert it here.' }}</p>
         </div>
@@ -284,25 +297,13 @@ const faqItems = [
           :code="output"
           :lang="isJsonToYaml ? 'yaml' : 'json'"
         />
+        <div
+          v-else
+          class="flex min-h-96 items-center justify-center rounded-xl border border-accented bg-elevated/20 p-6 text-center text-sm text-muted"
+        >
+          <p>Fix the syntax error on the left to generate output.</p>
+        </div>
       </section>
-    </div>
-
-    <div class="mt-4 flex flex-wrap gap-2">
-      <UButton
-        color="primary"
-        icon="ph:copy-simple-bold"
-        label="Copy output"
-        :disabled="output === ''"
-        @click="copyOutput"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        :label="isJsonToYaml ? 'Download .yaml file' : 'Download .json file'"
-        :disabled="output === ''"
-        @click="downloadOutput"
-      />
     </div>
   </ToolPage>
 </template>

@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { decodeJwt, describeClaims } from '~/utils/tools/jwt';
-import { copyToClipboard } from '~/utils/tools/clipboard';
+import { copyToClipboard, readFromClipboard } from '~/utils/clipboard';
 
 const sampleToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
 
 const input = ref('');
-const notice = ref('');
 
 const hasInput = computed(() => input.value.trim() !== '');
 
@@ -33,26 +32,16 @@ const claims = computed(() => (result.value && result.value.ok ? result.value.cl
 
 function loadSample() {
   input.value = sampleToken;
-  notice.value = 'Sample token loaded.';
 }
 
 function clearAll() {
   input.value = '';
-  notice.value = 'Input cleared.';
 }
 
 async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text.trim() === '') {
-      notice.value = 'Clipboard is empty.';
-      return;
-    }
+  const text = await readFromClipboard();
+  if (text !== null) {
     input.value = text;
-    notice.value = 'Pasted from clipboard.';
-  }
-  catch {
-    notice.value = 'Clipboard access was denied. Paste with Ctrl+V instead.';
   }
 }
 
@@ -97,52 +86,57 @@ const faqItems = [
   <ToolPage
     title="JWT Decoder"
     intro="Paste a JSON Web Token to read its header and payload. This tool decodes only; it never verifies the signature. Everything runs in your browser."
-    :notice="notice"
     :limits="limits"
     :faq="faqItems"
   >
-    <div class="mt-2 flex flex-wrap gap-2">
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        label="Load example"
-        @click="loadSample"
+    <div class="mt-2">
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <label
+          for="jwt-input"
+          class="text-sm font-medium text-highlighted"
+        >
+          Token input
+        </label>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <UButton
+            variant="outline"
+            color="neutral"
+            size="sm"
+            icon="ph:file-bold"
+            label="Example"
+            class="min-h-8.5 px-2.5"
+            @click="loadSample"
+          />
+          <UButton
+            variant="outline"
+            color="neutral"
+            size="sm"
+            icon="ph:clipboard-bold"
+            label="Paste"
+            class="min-h-8.5 px-2.5"
+            @click="pasteFromClipboard"
+          />
+          <UButton
+            variant="outline"
+            color="neutral"
+            size="sm"
+            icon="ph:x-bold"
+            label="Clear"
+            class="min-h-8.5 px-2.5"
+            :disabled="!hasInput"
+            @click="clearAll"
+          />
+        </div>
+      </div>
+      <UTextarea
+        id="jwt-input"
+        v-model="input"
+        :rows="5"
+        :spellcheck="false"
+        placeholder="Paste a JWT here, three dot-separated segments"
+        class="w-full font-mono"
+        :ui="{ base: 'font-mono text-sm leading-relaxed' }"
       />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:clipboard-bold"
-        label="Paste"
-        @click="pasteFromClipboard"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:x-bold"
-        label="Clear"
-        @click="clearAll"
-      />
-      <UButton
-        color="primary"
-        icon="ph:copy-simple-bold"
-        label="Copy payload"
-        :disabled="!result || !result.ok"
-        @click="copyOutput"
-      />
-    </div>
-
-    <div class="mt-6">
-      <UFormField label="Token input">
-        <UTextarea
-          id="jwt-input"
-          v-model="input"
-          :rows="5"
-          :spellcheck="false"
-          placeholder="Paste a JWT here, three dot-separated segments"
-          class="w-full font-mono"
-        />
-      </UFormField>
       <UAlert
         v-if="errorMessage"
         color="error"
@@ -157,21 +151,38 @@ const faqItems = [
     <div v-if="result && result.ok">
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section aria-label="Decoded header">
-          <h2 class="mb-1.5 text-sm font-medium text-toned">
-            Header
-          </h2>
+          <div class="mb-2 flex min-h-8.5 items-center justify-between">
+            <h2 class="text-sm font-medium text-highlighted">
+              Header
+            </h2>
+            <span class="rounded-md bg-elevated px-2 py-0.5 font-mono text-xs text-muted">
+              JSON
+            </span>
+          </div>
           <CodeBlock
             :code="result.headerCode"
             lang="json"
+            compact
           />
         </section>
         <section aria-label="Decoded payload">
-          <h2 class="mb-1.5 text-sm font-medium text-toned">
-            Payload
-          </h2>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-medium text-highlighted">
+              Payload
+            </h2>
+            <UButton
+              color="primary"
+              size="sm"
+              icon="ph:copy-simple-bold"
+              label="Copy payload"
+              class="min-h-8.5 px-3"
+              @click="copyOutput"
+            />
+          </div>
           <CodeBlock
             :code="result.payloadCode"
             lang="json"
+            compact
           />
         </section>
       </div>

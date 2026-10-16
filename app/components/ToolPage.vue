@@ -1,14 +1,49 @@
 <script setup lang="ts">
 import { useId } from 'vue';
 import type { AccordionItem } from '@nuxt/ui';
+import { toolGroups, tools, toolsInGroup } from '~/utils/tools/tools';
 
 const props = defineProps<{
   title: string;
   intro: string;
-  notice?: string;
   limits?: string[];
   faq: AccordionItem[];
 }>();
+
+const route = useRoute();
+
+const currentTool = computed(() => {
+  const cleanPath = route.path.replace(/\/+$/, '');
+  return tools.find((tool) => `/tools/${tool.slug}` === cleanPath || tool.name === props.title) ?? null;
+});
+
+const currentGroup = computed(() => {
+  if (!currentTool.value) {
+    return null;
+  }
+  return toolGroups.find((group) => group.id === currentTool.value?.group) ?? null;
+});
+
+const siblingTools = computed(() => {
+  if (!currentTool.value) {
+    return [];
+  }
+  return toolsInGroup(currentTool.value.group);
+});
+
+const breadcrumbItems = computed(() => {
+  if (currentGroup.value) {
+    return [
+      { label: 'Tools', to: '/tools' },
+      { label: currentGroup.value.name, to: `/tools#${currentGroup.value.id}` },
+      { label: props.title }
+    ];
+  }
+  return [
+    { label: 'Tools', to: '/tools' },
+    { label: props.title }
+  ];
+});
 
 // The shell owns page metadata, so a tool page cannot ship a title without a description.
 useSeoMeta({
@@ -26,25 +61,40 @@ const faqId = `tool-faq-${useId()}`;
   <div>
     <UBreadcrumb
       aria-label="Breadcrumb"
-      :items="[{ label: 'Tools', to: '/tools' }, { label: title }]"
-      class="mb-4"
+      :items="breadcrumbItems"
     />
-    <h1 class="text-balance text-3xl font-semibold tracking-tight text-highlighted">
+
+    <h1 class="mt-4 text-balance text-3xl font-semibold tracking-tight text-highlighted">
       {{ title }}
     </h1>
-    <p class="mt-4 text-base leading-relaxed text-pretty text-toned">
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-pretty text-toned">
       {{ intro }}
     </p>
 
-    <div
-      role="status"
-      aria-live="polite"
-      class="mt-4 min-h-6 text-sm text-toned"
+    <nav
+      v-if="currentGroup && siblingTools.length > 1"
+      :aria-label="`${currentGroup.name} tools`"
+      class="mt-5 flex flex-wrap items-center gap-1.5 border-t border-default py-2.5"
     >
-      {{ notice }}
-    </div>
+      <span class="mr-1.5 font-mono text-xs font-medium tracking-wider text-muted uppercase">
+        {{ currentGroup.name }}:
+      </span>
+      <UButton
+        v-for="item in siblingTools"
+        :key="item.slug"
+        :to="`/tools/${item.slug}`"
+        :aria-current="item.slug === currentTool?.slug ? 'page' : undefined"
+        class="min-h-8.5 transition-colors"
+        :color="item.slug === currentTool?.slug ? 'primary' : 'neutral'"
+        :variant="item.slug === currentTool?.slug ? 'subtle' : 'link'"
+      >
+        {{ item.name }}
+      </UButton>
+    </nav>
 
-    <slot />
+    <div class="mt-6">
+      <slot />
+    </div>
 
     <section
       v-if="limits?.length"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { goToJson, jsonToGo, listGoStructs } from '~/utils/tools/go-struct';
-import { copyToClipboard } from '~/utils/tools/clipboard';
-import { downloadTextFile } from '~/utils/tools/download';
+import { copyToClipboard, readFromClipboard } from '~/utils/clipboard';
+import { downloadTextFile, readUploadedTextFile } from '~/utils/tools/download';
 
 const sampleJson = '{"id":42,"price":9.5,"name":"Ada","active":true,"tags":["math"],"address":{"city":"London"}}';
 
@@ -25,7 +25,6 @@ const direction = ref<'jsonToGo' | 'goToJson'>('jsonToGo');
 const rootName = ref('Root');
 const rootStruct = ref('');
 const input = ref('');
-const notice = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const directionItems = [
@@ -80,26 +79,16 @@ const errorMessage = computed(() => (result.value && !result.value.ok ? result.v
 
 function loadSample() {
   input.value = isJsonToGo.value ? sampleJson : sampleGo;
-  notice.value = 'Sample loaded.';
 }
 
 function clearAll() {
   input.value = '';
-  notice.value = 'Input cleared.';
 }
 
 async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text.trim() === '') {
-      notice.value = 'Clipboard is empty.';
-      return;
-    }
+  const text = await readFromClipboard();
+  if (text !== null) {
     input.value = text;
-    notice.value = 'Pasted from clipboard.';
-  }
-  catch {
-    notice.value = 'Clipboard access was denied. Paste with Ctrl+V instead.';
   }
 }
 
@@ -108,21 +97,9 @@ function openFilePicker() {
 }
 
 function onFileChosen(event: Event) {
-  const files = (event.target as HTMLInputElement).files;
-  if (!files || files.length === 0) {
-    return;
-  }
-  const file = files[0] as File;
-  const reader = new FileReader();
-  reader.onload = () => {
-    input.value = typeof reader.result === 'string' ? reader.result : '';
-    notice.value = `Loaded ${file.name}.`;
-  };
-  reader.onerror = () => {
-    notice.value = `Could not read ${file.name}.`;
-  };
-  reader.readAsText(file);
-  (event.target as HTMLInputElement).value = '';
+  readUploadedTextFile(event, (text) => {
+    input.value = text;
+  });
 }
 
 async function copyOutput() {
@@ -135,7 +112,6 @@ function downloadOutput() {
   }
   const filename = isJsonToGo.value ? 'types.go' : 'sample.json';
   downloadTextFile(filename, output.value);
-  notice.value = `Downloaded ${filename}.`;
 }
 
 const jsonToGoLimits = [
@@ -180,53 +156,12 @@ const faqItems = [
   <ToolPage
     title="Go Struct and JSON"
     intro="Turn a JSON sample into Go structs with tags, or a Go struct into a JSON sample. Everything runs in your browser."
-    :notice="notice"
     :limits="isJsonToGo ? jsonToGoLimits : goToJsonLimits"
     :faq="faqItems"
   >
-    <div class="mt-2 flex flex-wrap gap-2">
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        label="Load example"
-        @click="loadSample"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:clipboard-bold"
-        label="Paste"
-        @click="pasteFromClipboard"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:upload-simple-bold"
-        label="Upload file"
-        @click="openFilePicker"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:x-bold"
-        label="Clear"
-        @click="clearAll"
-      />
-      <input
-        ref="fileInput"
-        type="file"
-        accept=".json,.go,.txt"
-        class="sr-only"
-        tabindex="-1"
-        aria-hidden="true"
-        @change="onFileChosen"
-      >
-    </div>
-
     <UCard
       variant="outline"
-      class="mt-6"
+      class="mt-2"
     >
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Direction">
@@ -261,16 +196,70 @@ const faqItems = [
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section :aria-label="isJsonToGo ? 'JSON input' : 'Go struct input'">
-        <UFormField :label="isJsonToGo ? 'JSON input' : 'Go struct input'">
-          <UTextarea
-            id="go-input"
-            v-model="input"
-            :rows="14"
-            :spellcheck="false"
-            :placeholder="isJsonToGo ? 'Paste JSON here' : 'Paste Go structs here'"
-            class="w-full font-mono"
-          />
-        </UFormField>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <label
+            for="go-input"
+            class="text-sm font-medium text-highlighted"
+          >
+            {{ isJsonToGo ? 'JSON input' : 'Go struct input' }}
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:file-bold"
+              label="Example"
+              class="min-h-8.5 px-2.5"
+              @click="loadSample"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:clipboard-bold"
+              label="Paste"
+              class="min-h-8.5 px-2.5"
+              @click="pasteFromClipboard"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:upload-simple-bold"
+              label="Upload"
+              class="min-h-8.5 px-2.5"
+              @click="openFilePicker"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:x-bold"
+              label="Clear"
+              class="min-h-8.5 px-2.5"
+              @click="clearAll"
+            />
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".json,.go,.txt"
+              class="sr-only"
+              tabindex="-1"
+              aria-hidden="true"
+              @change="onFileChosen"
+            >
+          </div>
+        </div>
+        <UTextarea
+          id="go-input"
+          v-model="input"
+          :rows="16"
+          :spellcheck="false"
+          :placeholder="isJsonToGo ? 'Paste JSON here' : 'Paste Go structs here'"
+          :ui="{ base: 'min-h-96 max-h-[32rem] font-mono text-sm leading-relaxed' }"
+          class="w-full font-mono"
+        />
         <UAlert
           v-if="errorMessage"
           color="error"
@@ -283,16 +272,39 @@ const faqItems = [
       </section>
 
       <section :aria-label="isJsonToGo ? 'Go struct output' : 'JSON sample output'">
-        <div class="mb-1.5 flex h-6 items-center justify-between">
-          <h2 class="text-sm font-medium text-toned">
-            {{ isJsonToGo ? 'Go struct output' : 'JSON sample output' }}
-          </h2>
-          <p
-            v-if="outputMeta !== ''"
-            class="text-xs text-muted"
-          >
-            {{ outputMeta }}
-          </p>
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2.5">
+            <h2 class="text-sm font-medium text-highlighted">
+              {{ isJsonToGo ? 'Go struct output' : 'JSON sample output' }}
+            </h2>
+            <p
+              v-if="outputMeta !== ''"
+              class="font-mono text-xs text-muted"
+            >
+              {{ outputMeta }}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <UButton
+              color="primary"
+              size="sm"
+              icon="ph:copy-simple-bold"
+              label="Copy"
+              class="min-h-8.5 px-3"
+              :disabled="output === ''"
+              @click="copyOutput"
+            />
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              icon="ph:file-bold"
+              :label="isJsonToGo ? 'Download .go' : 'Download .json'"
+              class="min-h-8.5 px-2.5"
+              :disabled="output === ''"
+              @click="downloadOutput"
+            />
+          </div>
         </div>
         <div
           v-if="!hasInput"
@@ -300,30 +312,18 @@ const faqItems = [
         >
           <p>{{ isJsonToGo ? 'Paste JSON on the left to generate Go structs here.' : 'Paste Go structs on the left to generate a JSON sample here.' }}</p>
         </div>
+        <div
+          v-else-if="errorMessage"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+        >
+          <p>Fix the input error on the left to generate output.</p>
+        </div>
         <CodeBlock
           v-else-if="output"
           :code="output"
           :lang="isJsonToGo ? 'go' : 'json'"
         />
       </section>
-    </div>
-
-    <div class="mt-4 flex flex-wrap gap-2">
-      <UButton
-        color="primary"
-        icon="ph:copy-simple-bold"
-        label="Copy output"
-        :disabled="output === ''"
-        @click="copyOutput"
-      />
-      <UButton
-        variant="outline"
-        color="neutral"
-        icon="ph:file-bold"
-        :label="isJsonToGo ? 'Download .go file' : 'Download .json file'"
-        :disabled="output === ''"
-        @click="downloadOutput"
-      />
     </div>
   </ToolPage>
 </template>

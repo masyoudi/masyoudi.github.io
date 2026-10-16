@@ -65,6 +65,20 @@ export const tools: ToolEntry[] = [
     group: 'encoding'
   },
   {
+    slug: 'uuid-generator',
+    name: 'UUID Generator and Inspector',
+    tagline: 'Generate and inspect v4, v7, and nil UUIDs.',
+    description: 'A generator and inspector that produces cryptographically secure random v4 UUIDs, time-ordered v7 UUIDs, or batches with custom formatting, and validates any pasted UUID against RFC 9562 with timestamp extraction. Limits are listed on the page.',
+    group: 'encoding'
+  },
+  {
+    slug: 'random-text',
+    name: 'Random Text and String Generator',
+    tagline: 'Generate random strings, tokens, and dummy text with custom length and count.',
+    description: 'A generator that creates cryptographically secure random alphanumeric strings, tokens, passwords, and customizable mock text or Lorem Ipsum paragraphs with exact length and count controls. Limits are listed on the page.',
+    group: 'encoding'
+  },
+  {
     slug: 'jwt-decoder',
     name: 'JWT Decoder',
     tagline: 'Read a token header and payload.',
@@ -76,6 +90,13 @@ export const tools: ToolEntry[] = [
     name: 'Regex Tester',
     tagline: 'Test JavaScript regex with live matches.',
     description: 'A tester that matches a JavaScript regular expression against sample text, lists groups, and previews replacements. Limits are listed on the page.',
+    group: 'inspect'
+  },
+  {
+    slug: 'timestamp-converter',
+    name: 'Unix Timestamp & Date Inspector',
+    tagline: 'Inspect timestamps and convert dates both ways.',
+    description: 'A converter and inspector that turns Unix epoch timestamps into UTC and local dates with automatic precision detection (seconds, milliseconds, microseconds, nanoseconds), relative time, and calendar breakdowns. Limits are listed on the page.',
     group: 'inspect'
   },
   {
