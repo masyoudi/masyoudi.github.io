@@ -113,7 +113,7 @@ const filteredGroups = computed<FilteredGroup[]>(() => {
           >
             <NuxtLink
               :to="`/tools/${tool.slug}`"
-              class="group flex min-h-12 items-center gap-4 rounded-lg py-3 px-3 -mx-3 transition-colors hover:bg-elevated/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="flex min-h-12 items-center gap-4 rounded-lg py-3 px-3 -mx-3 transition-colors hover:bg-elevated/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <span class="min-w-0 flex-1">
                 <span class="block text-base font-medium text-primary dark:text-primary-300">
@@ -123,11 +123,6 @@ const filteredGroups = computed<FilteredGroup[]>(() => {
                   {{ tool.tagline }}
                 </span>
               </span>
-              <Icon
-                name="ph:arrow-right-bold"
-                aria-hidden="true"
-                class="shrink-0 text-muted opacity-60 transition-opacity group-hover:text-highlighted group-hover:opacity-100 group-focus-visible:opacity-100"
-              />
             </NuxtLink>
           </li>
         </ul>
@@ -171,23 +166,16 @@ const filteredGroups = computed<FilteredGroup[]>(() => {
             >
               <NuxtLink
                 :to="`/tools/${tool.slug}`"
-                class="group flex min-h-14 items-start justify-between gap-4 rounded-lg py-4 px-3 -mx-3 transition-colors hover:bg-elevated/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="flex min-h-14 items-start gap-4 rounded-lg py-4 px-3 -mx-3 transition-colors hover:bg-elevated/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span class="min-w-0 flex-1">
-                  <span class="flex flex-wrap items-baseline justify-between gap-2">
-                    <span class="text-base font-semibold text-primary dark:text-primary-300">
-                      {{ tool.name }}
-                    </span>
+                  <span class="text-base font-semibold text-primary dark:text-primary-300">
+                    {{ tool.name }}
                   </span>
                   <span class="mt-1.5 block text-sm leading-relaxed text-toned">
                     {{ tool.description }}
                   </span>
                 </span>
-                <Icon
-                  name="ph:arrow-right-bold"
-                  aria-hidden="true"
-                  class="mt-1 shrink-0 text-muted opacity-60 transition-opacity group-hover:text-highlighted group-hover:opacity-100 group-focus-visible:opacity-100"
-                />
               </NuxtLink>
             </li>
           </ul>

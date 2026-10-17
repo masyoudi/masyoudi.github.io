@@ -256,7 +256,7 @@ const faqItems = [
         <img
           :src="image.url"
           :alt="`Source image ${image.name}`"
-          class="max-h-80 w-full rounded-xl border border-muted object-contain bg-elevated"
+          class="max-h-80 w-full rounded-xl border border-default object-contain bg-elevated"
         >
         <figcaption class="mt-2 text-center font-mono text-xs text-muted">
           Target {{ targetWidth }} by {{ targetHeight }} px. Original {{ image.width }} by {{ image.height }} px.
@@ -343,7 +343,7 @@ const faqItems = [
         <img
           :src="result.url"
           alt="Resized result preview"
-          class="max-h-96 w-full rounded-xl border border-muted object-contain bg-elevated"
+          class="max-h-96 w-full rounded-xl border border-default object-contain bg-elevated"
         >
         <div class="mt-3">
           <UButton

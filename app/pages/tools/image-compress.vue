@@ -245,7 +245,7 @@ const faqItems = [
           <img
             :src="image.url"
             :alt="`Original image ${image.name}`"
-            class="max-h-96 w-full rounded-xl border border-muted object-contain bg-elevated"
+            class="max-h-96 w-full rounded-xl border border-default object-contain bg-elevated"
           >
         </section>
         <section aria-label="Compressed result">
@@ -271,11 +271,11 @@ const faqItems = [
             v-else-if="result"
             :src="result.url"
             alt="Compressed result preview"
-            class="max-h-96 w-full rounded-xl border border-muted object-contain bg-elevated"
+            class="max-h-96 w-full rounded-xl border border-default object-contain bg-elevated"
           >
           <div
             v-else
-            class="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+            class="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
           >
             <p>Press Compress image to see the result here.</p>
           </div>

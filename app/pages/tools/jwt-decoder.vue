@@ -196,7 +196,7 @@ const faqItems = [
         </h2>
         <dl
           v-if="claims.length > 0"
-          class="mt-2 divide-y divide-muted border-y border-muted"
+          class="mt-2 divide-y divide-default border-y border-default"
         >
           <div
             v-for="claim in claims"
@@ -224,7 +224,7 @@ const faqItems = [
     </div>
     <div
       v-else-if="!hasInput"
-      class="mt-6 flex min-h-48 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+      class="mt-6 flex min-h-48 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
     >
       <p>Paste a token above to decode it here.</p>
     </div>

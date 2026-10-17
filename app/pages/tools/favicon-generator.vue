@@ -137,7 +137,7 @@ const faqItems = [
         <h2 class="text-sm font-medium text-toned">
           Previews at real sizes
         </h2>
-        <div class="mt-3 flex flex-wrap items-end gap-6 rounded-xl border border-muted bg-elevated p-4">
+        <div class="mt-3 flex flex-wrap items-end gap-6 rounded-xl border border-default bg-elevated p-4">
           <div
             v-for="size in ICO_SIZES"
             :key="size"

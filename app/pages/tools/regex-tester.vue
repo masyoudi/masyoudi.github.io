@@ -282,13 +282,13 @@ const faqItems = [
         </div>
         <div
           v-if="!hasPattern || !hasText"
-          class="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Enter a pattern and a test string to see results here.</p>
         </div>
         <div v-else-if="mode === 'match' && run && run.ok">
           <div
-            class="max-h-72 min-h-36 overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-break-word"
+            class="max-h-72 min-h-36 overflow-auto rounded-xl border border-default bg-elevated p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap wrap-break-word"
             aria-label="Highlighted test string"
           >
             <span
@@ -307,7 +307,7 @@ const faqItems = [
             <li
               v-for="(m, i) in matches"
               :key="`${m.index}-${i}`"
-              class="rounded-lg border border-muted p-3 font-mono text-sm"
+              class="rounded-lg border border-default p-3 font-mono text-sm"
             >
               <p class="text-default">
                 <span class="text-muted">#{{ i + 1 }} at {{ m.index }}:</span>
@@ -343,7 +343,7 @@ const faqItems = [
           </UFormField>
           <pre
             v-if="replaceOutput !== ''"
-            class="mt-3 max-h-72 min-h-36 overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed text-default whitespace-pre-wrap wrap-break-word"
+            class="mt-3 max-h-72 min-h-36 overflow-auto rounded-xl border border-default bg-elevated p-4 font-mono text-sm leading-relaxed text-default whitespace-pre-wrap wrap-break-word"
           ><code>{{ replaceOutput }}</code></pre>
           <div class="mt-3">
             <UButton

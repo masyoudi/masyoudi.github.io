@@ -108,6 +108,9 @@ export default defineAppConfig({
       }
     },
     input: {
+      slots: {
+        base: 'placeholder:text-muted'
+      },
       variants: {
         variant: {
           outline: 'focus-visible:ring-1'
@@ -119,6 +122,11 @@ export default defineAppConfig({
           class: 'focus-visible:ring-1'
         }
       ]
+    },
+    select: {
+      slots: {
+        base: 'placeholder:text-muted'
+      }
     },
     radioGroup: {
       slots: {
@@ -168,6 +176,9 @@ export default defineAppConfig({
       }
     },
     textarea: {
+      slots: {
+        base: 'placeholder:text-muted'
+      },
       compoundVariants: [
         {
           class: 'focus-visible:ring-1'

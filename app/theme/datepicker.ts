@@ -15,7 +15,7 @@ const theme = tv({
     ],
     input: [
       'min-w-0 flex-1 appearance-none border-0 bg-transparent outline-none',
-      'placeholder:text-dimmed disabled:cursor-not-allowed'
+      'placeholder:text-muted disabled:cursor-not-allowed'
     ],
     leading: 'inline-flex shrink-0 items-center',
     leadingIcon: 'shrink-0 text-dimmed',

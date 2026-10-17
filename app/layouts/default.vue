@@ -21,10 +21,20 @@ function isActive(path: string) {
           to="/"
           class="flex items-center"
         >
-          <img
-            src="/_static/images/logo.png"
-            class="w-8"
-          >
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/_static/images/logo-32.webp 1x, /_static/images/logo-64.webp 2x"
+            >
+            <img
+              src="/_static/images/logo.png"
+              alt="Masyoudi Tools"
+              width="224"
+              height="173"
+              decoding="async"
+              class="w-8"
+            >
+          </picture>
         </NuxtLink>
         <nav
           aria-label="Primary"
@@ -52,7 +62,7 @@ function isActive(path: string) {
       </div>
     </header>
     <main class="flex-1">
-      <div class="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
+      <div class="mx-auto w-full max-w-7xl px-4 py-10 sm:py-12">
         <slot />
       </div>
     </main>

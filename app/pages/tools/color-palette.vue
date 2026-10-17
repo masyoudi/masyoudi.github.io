@@ -211,7 +211,7 @@ const faqItems = [
           v-if="previewUrl && isPaletteView"
           :src="previewUrl"
           alt="Source image for palette extraction"
-          class="h-24 w-24 rounded-xl border border-muted object-cover"
+          class="h-24 w-24 rounded-xl border border-default object-cover"
         >
         <UFormField label="View">
           <USelect
@@ -254,15 +254,15 @@ const faqItems = [
           ref="pickImage"
           :src="previewUrl"
           alt="Click to sample a color from this image"
-          class="max-h-[28rem] w-full cursor-crosshair rounded-xl border border-muted object-contain bg-elevated"
+          class="max-h-[28rem] w-full cursor-crosshair rounded-xl border border-default object-contain bg-elevated"
           @click="onPickClick"
         >
         <div
           v-if="pickedHex"
-          class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-muted bg-elevated p-4"
+          class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-default bg-elevated p-4"
         >
           <span
-            class="block h-12 w-12 shrink-0 rounded-lg border border-muted"
+            class="block h-12 w-12 shrink-0 rounded-lg border border-default"
             :style="{ backgroundColor: pickedHex }"
             aria-hidden="true"
           />
@@ -300,7 +300,7 @@ const faqItems = [
             <button
               type="button"
               :aria-label="`Copy ${color.hex}, ${color.percent} percent of image`"
-              class="w-full overflow-hidden rounded-xl border border-muted text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="w-full overflow-hidden rounded-xl border border-default text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               @click="copyHex(color.hex)"
             >
               <span

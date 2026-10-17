@@ -85,7 +85,7 @@ function resetFilter() {
       />
     </div>
 
-    <USeparator class="my-8 sm:my-10" />
+    <USeparator class="my-10 sm:my-12" />
 
     <ToolsByGroup
       :detailed="true"

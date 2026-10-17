@@ -318,13 +318,13 @@ const faqItems = [
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>{{ isJsonToRust ? 'Paste JSON on the left to generate Rust structs here.' : 'Paste Rust structs on the left to generate a JSON sample here.' }}</p>
         </div>
         <div
           v-else-if="errorMessage"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Fix the input error on the left to generate output.</p>
         </div>

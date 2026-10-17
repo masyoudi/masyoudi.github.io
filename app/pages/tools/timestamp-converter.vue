@@ -614,7 +614,7 @@ const faqItems = [
 
       <div
         v-else-if="!timestampInput"
-        class="mt-6 flex min-h-36 items-center justify-center rounded-xl border border-dashed border-default p-6 text-center text-sm text-muted"
+        class="mt-6 flex min-h-36 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
       >
         <p>Enter an epoch timestamp above to inspect its dates and precision.</p>
       </div>

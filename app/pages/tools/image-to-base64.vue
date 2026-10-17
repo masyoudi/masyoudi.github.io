@@ -137,7 +137,7 @@ const faqItems = [
         v-if="data"
         class="mt-6"
       >
-        <div class="flex flex-wrap items-center gap-4 rounded-xl border border-muted bg-elevated p-4">
+        <div class="flex flex-wrap items-center gap-4 rounded-xl border border-default bg-elevated p-4">
           <img
             v-if="previewUrl"
             :src="previewUrl"
@@ -158,7 +158,7 @@ const faqItems = [
           Data URI
         </h2>
         <pre
-          class="max-h-72 min-h-36 overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed text-default wrap-break-word whitespace-pre-wrap"
+          class="max-h-72 min-h-36 overflow-auto rounded-xl border border-default bg-elevated p-4 font-mono text-sm leading-relaxed text-default wrap-break-word whitespace-pre-wrap"
         ><code>{{ data.uri }}</code></pre>
 
         <div class="mt-4 flex flex-wrap gap-2">

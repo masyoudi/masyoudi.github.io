@@ -253,7 +253,7 @@ const faqItems = [
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-72 items-center justify-center rounded-xl border border-accented bg-elevated/30 p-6 text-center text-sm text-muted"
+          class="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>{{ isEncode ? 'Type text on the left to encode it here.' : 'Paste encoded text on the left to decode it here.' }}</p>
         </div>
@@ -263,7 +263,7 @@ const faqItems = [
         ><code>{{ output }}</code></pre>
         <div
           v-else
-          class="flex min-h-72 items-center justify-center rounded-xl border border-accented bg-elevated/20 p-6 text-center text-sm text-muted"
+          class="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Fix the input error on the left to view the decoded output.</p>
         </div>

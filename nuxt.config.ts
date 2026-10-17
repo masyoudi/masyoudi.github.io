@@ -29,6 +29,11 @@ export default defineNuxtConfig({
     colorMode: true,
     theme: {
       colors: [...Object.keys(colors), 'error']
+    },
+    experimental: {
+      // Only generate CSS for the components actually used in app/, which trims the
+      // render-blocking stylesheet. Safe here: no dynamic <component :is> usage.
+      componentDetection: true
     }
   },
 

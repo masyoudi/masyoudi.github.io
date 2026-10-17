@@ -255,13 +255,13 @@ const faqItems = [
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Paste JSON on the left to format it here.</p>
         </div>
         <div
           v-else-if="hasError"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-muted p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Fix the JSON syntax error on the left to format the document.</p>
         </div>

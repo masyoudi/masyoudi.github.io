@@ -54,7 +54,7 @@ const heightClass = computed(() => (props.compact ? 'min-h-40 max-h-80' : 'min-h
   <div
     v-if="isLoading"
     :class="heightClass"
-    class="space-y-2.5 rounded-xl border border-muted bg-elevated p-4"
+    class="space-y-2.5 rounded-xl border border-default bg-elevated p-4"
     aria-label="Highlighting code"
   >
     <USkeleton class="h-4 w-11/12" />
@@ -76,12 +76,12 @@ const heightClass = computed(() => (props.compact ? 'min-h-40 max-h-80' : 'min-h
   <pre
     v-else-if="hasFailed"
     :class="heightClass"
-    class="overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed text-default"
+    class="overflow-auto rounded-xl border border-default bg-elevated p-4 font-mono text-sm leading-relaxed text-default"
   ><code>{{ code }}</code></pre>
   <div
     v-else
     v-html-safe="html"
     :class="heightClass"
-    class="codeblock overflow-auto rounded-xl border border-muted bg-elevated p-4 font-mono text-sm leading-relaxed"
+    class="codeblock overflow-auto rounded-xl border border-default bg-elevated p-4 font-mono text-sm leading-relaxed"
   />
 </template>

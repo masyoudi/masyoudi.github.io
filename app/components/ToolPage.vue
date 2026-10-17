@@ -108,7 +108,7 @@ const faqId = `tool-faq-${useId()}`;
         <Icon
           name="ph:info-bold"
           aria-hidden="true"
-          class="text-secondary dark:text-secondary-300"
+          class="text-toned"
         />
         Limits
       </h2>

@@ -46,6 +46,8 @@ html {
   --ambient-primary: color-mix(in oklch, var(--color-primary-500) 11%, transparent);
   --ambient-secondary: color-mix(in oklch, var(--color-secondary-500) 9%, transparent);
   --grid-line: rgb(23 32 51 / 0.025);
+
+  --ui-radius: 0.285rem;
 }
 
 .dark {

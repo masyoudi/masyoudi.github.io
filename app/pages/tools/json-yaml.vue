@@ -288,7 +288,7 @@ const faqItems = [
         </div>
         <div
           v-if="!hasInput"
-          class="flex min-h-96 items-center justify-center rounded-xl border border-accented bg-elevated/30 p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>{{ isJsonToYaml ? 'Paste JSON on the left to convert it here.' : 'Paste YAML on the left to convert it here.' }}</p>
         </div>
@@ -299,7 +299,7 @@ const faqItems = [
         />
         <div
           v-else
-          class="flex min-h-96 items-center justify-center rounded-xl border border-accented bg-elevated/20 p-6 text-center text-sm text-muted"
+          class="flex min-h-96 items-center justify-center rounded-xl border border-dashed border-accented bg-elevated/40 p-6 text-center text-sm text-muted"
         >
           <p>Fix the syntax error on the left to generate output.</p>
         </div>
