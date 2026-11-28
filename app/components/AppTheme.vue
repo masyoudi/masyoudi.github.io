@@ -28,9 +28,10 @@ async function onChangeColor(value: string) {
 <template>
   <UPopover :content="{ align: 'end' }">
     <UButton
-      icon="ph:paint-brush-bold"
-      color="neutral"
-      variant="outline"
+      icon="solar:palette-bold-duotone"
+      color="primary"
+      variant="subtle"
+      size="md"
       aria-label="Appearance settings"
     />
 
@@ -80,7 +81,7 @@ async function onChangeColor(value: string) {
 
         <div class="flex gap-2">
           <UButton
-            icon="ph:sun-bold"
+            icon="solar:sun-bold-duotone"
             size="xs"
             class="justify-start"
             color="neutral"
@@ -91,7 +92,7 @@ async function onChangeColor(value: string) {
           </UButton>
 
           <UButton
-            icon="ph:moon-bold"
+            icon="solar:moon-bold-duotone"
             size="xs"
             class="justify-start"
             color="neutral"

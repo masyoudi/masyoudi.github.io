@@ -5,7 +5,7 @@ Small browser tools for everyday data chores. Every tool runs entirely in the br
 ## Tools
 
 - **JSON**: JSON to TypeScript, JSON Formatter, Go Struct and JSON, Rust Serde Struct and JSON, JSON and YAML
-- **Text Encoding**: Base64 Encode and Decode, URL Encode and Decode, UUID Generator and Inspector
+- **Text Encoding**: Base64 Encode and Decode, URL Encode and Decode, UUID Generator and Inspector, Random Text and String Generator
 - **Inspect & Test**: JWT Decoder, Regex Tester, Unix Timestamp & Date Inspector
 - **Media**: Image Compression, Favicon Generator, Image to Base64, Color Palette Extractor, Image Resize
 
@@ -60,12 +60,13 @@ pnpm exec vue-tsc --noEmit --pretty false
 ```text
 app/
   assets/        Tailwind CSS v4 and generated theme color variables
-  components/    Shared tool shell, code block, upload, theme switcher, and command palette
+  components/    Shared tool shell, code block, date picker, upload, theme switcher, and command palette
   directives/    Custom Vue directives (v-html-safe)
-  layouts/       Application layouts
+  layouts/       Application layout
   pages/         Landing page and individual tool pages under /tools/*
   plugins/       Nuxt plugins for global directive registration
-  types/         Global TypeScript declarations
+  theme/         Component variant themes (tailwind-variants)
+  types/         Global and component TypeScript declarations
   utils/         General browser utilities (clipboard) and tool-specific logic under utils/tools/
 shared/          Shared color palette definitions
 config/          Environment example and build-time color variable generator

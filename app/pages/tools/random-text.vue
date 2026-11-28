@@ -267,7 +267,7 @@ const faqItems = [
 
     <!-- TAB 1: RANDOM STRINGS & TOKENS -->
     <div v-if="activeTab === 'strings'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
           <h2 class="text-sm font-semibold text-highlighted">
             String Generation Parameters
@@ -475,7 +475,7 @@ const faqItems = [
       <!-- Generated Results List -->
       <section
         aria-label="Generated Random Strings"
-        class="glass-soft mt-6 rounded-xl border border-default p-4 sm:p-5"
+        class="glass-panel mt-6 rounded-xl border p-4 sm:p-5"
       >
         <div class="mb-3 flex items-baseline justify-between border-b border-default pb-2.5">
           <span class="font-mono text-xs font-medium text-muted">
@@ -520,7 +520,7 @@ const faqItems = [
 
     <!-- TAB 2: DUMMY TEXT & WORDS -->
     <div v-else-if="activeTab === 'dummy'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
           <h2 class="text-sm font-semibold text-highlighted">
             Dummy Text Parameters
@@ -671,7 +671,7 @@ const faqItems = [
       <!-- Generated Results Box -->
       <section
         aria-label="Generated Dummy Text"
-        class="glass-soft mt-6 rounded-xl border border-default p-4 sm:p-5"
+        class="glass-panel mt-6 rounded-xl border p-4 sm:p-5"
       >
         <div class="mb-3 flex items-baseline justify-between border-b border-default pb-2.5">
           <span class="font-mono text-xs font-medium text-muted">

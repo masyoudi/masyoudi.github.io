@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { APPLE_TOUCH_SIZE, ICO_SIZES, generateFavicon, loadSourceImage, revokeFavicon } from '~/utils/tools/favicon';
 import { copyToClipboard } from '~/utils/clipboard';
-import type { FaviconSet } from '~/utils/tools/favicon';
-import type { LoadedImage } from '~/utils/tools/image-compress';
+import type { FaviconSet, FaviconSource } from '~/utils/tools/favicon';
 import { revokeImage } from '~/utils/tools/image-compress';
 import { downloadBlobFile } from '~/utils/tools/download';
 
-const image = ref<LoadedImage | null>(null);
+const image = ref<FaviconSource | null>(null);
 const favicon = ref<FaviconSet | null>(null);
 const isBusy = ref(false);
 const errorMessage = ref('');
@@ -19,12 +18,17 @@ async function takeFile(file: File | undefined) {
   errorMessage.value = '';
   try {
     revokeImage(image.value);
+    image.value = null;
     revokeFavicon(favicon.value);
     favicon.value = null;
     image.value = await loadSourceImage(file);
     favicon.value = await generateFavicon(image.value);
   }
   catch (err) {
+    revokeImage(image.value);
+    image.value = null;
+    revokeFavicon(favicon.value);
+    favicon.value = null;
     errorMessage.value = err instanceof Error ? err.message : 'Could not process this image.';
   }
   finally {
@@ -59,6 +63,13 @@ function downloadAppleTouch() {
   downloadBlobFile('apple-touch-icon.png', png.blob);
 }
 
+function downloadSvg() {
+  if (!favicon.value?.svg) {
+    return;
+  }
+  downloadBlobFile('favicon.svg', favicon.value.svg.blob);
+}
+
 async function copyHtml() {
   if (!favicon.value) {
     return;
@@ -72,10 +83,11 @@ onUnmounted(() => {
 });
 
 const limits = [
-  'Non-square images are center-cropped to a square. Important edges near the border may be cut; crop first for full control.',
+  'Non-square images are center-cropped to a square for ICO and Apple touch icon outputs. Important edges near the border may be cut; crop first for full control.',
   'The ICO file holds 16, 32, and 48 px PNG-compressed images. Very old browsers that need BMP-encoded icons are not covered.',
+  'SVG input is rasterized in the browser for ICO and Apple touch icon, and also exported as a sanitized favicon.svg. SVGs that rely on external fonts or remote images cannot be rasterized.',
   'GIF input keeps the first frame only. Transparency is preserved where the format supports it.',
-  'Small source images upscale with softening. Start from at least 512 px for crisp results.'
+  'Small raster source images upscale with softening. Start from an SVG or at least 512 px for crisp results.'
 ];
 
 const faqItems = [
@@ -85,7 +97,7 @@ const faqItems = [
   },
   {
     label: 'Where do the files go on my site?',
-    content: 'Place favicon.ico and apple-touch-icon.png at the site root and paste the snippet into the head of every page. Most browsers and Apple devices look there by convention.'
+    content: 'Place favicon.ico, apple-touch-icon.png, and favicon.svg (when generated from an SVG) at the site root and paste the snippet into the head of every page.'
   },
   {
     label: 'Why three sizes inside one ICO?',
@@ -93,11 +105,11 @@ const faqItems = [
   },
   {
     label: 'My source is not square, what happens?',
-    content: 'The largest centered square is used. Anything outside that square is dropped, so check the previews before downloading.'
+    content: 'The largest centered square is used for ICO and PNG outputs. Anything outside that square is dropped, so check the previews before downloading.'
   },
   {
-    label: 'Why is there no SVG favicon?',
-    content: 'SVG favicons need a vector source, and converting pixels to vectors is tracing, not resizing. Export SVG from your design tool instead.'
+    label: 'When do I get a favicon.svg file?',
+    content: 'Uploading an SVG source produces favicon.svg alongside favicon.ico and apple-touch-icon.png, and adds the SVG link tag to the HTML snippet. Raster uploads (PNG, JPEG, WebP, GIF) are not traced into vectors.'
   }
 ];
 </script>
@@ -105,31 +117,31 @@ const faqItems = [
 <template>
   <ToolPage
     title="Favicon Generator"
-    intro="Turn one image into a multi-size favicon.ico, an Apple touch icon, and the HTML snippet to include them. Everything runs in your browser."
+    intro="Turn an SVG or raster image into a multi-size favicon.ico, an Apple touch icon, an optional favicon.svg, and the HTML snippet to include them. Everything runs in your browser."
     :limits="limits"
     :faq="faqItems"
   >
+    <UAlert
+      v-if="errorMessage"
+      color="error"
+      variant="soft"
+      icon="ph:x-circle-bold"
+      title="Cannot process image"
+      :description="errorMessage"
+      class="mb-4 font-mono"
+    />
+
     <ToolUpload
       v-if="!image"
-      accept="image/jpeg,image/png,image/webp,image/gif"
+      accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif"
       :busy="isBusy"
       busy-label="Generating favicon set..."
-      label="Drop a source image here or click to choose"
-      description="JPEG, PNG, WebP, or GIF. Square works best, 512 px or larger."
+      label="Drop a source image or SVG here, or click to choose"
+      description="SVG, PNG, JPEG, WebP, or GIF. Square works best, 512 px or larger for raster images."
       @select="onUploadSelect"
     />
 
     <div v-else>
-      <UAlert
-        v-if="errorMessage"
-        color="error"
-        variant="soft"
-        icon="ph:x-circle-bold"
-        title="Cannot process image"
-        :description="errorMessage"
-        class="mt-2 font-mono"
-      />
-
       <div
         v-if="favicon"
         class="mt-6"
@@ -151,6 +163,19 @@ const faqItems = [
               class="rounded-sm"
             >
             <span class="font-mono text-xs text-muted">{{ size }}px</span>
+          </div>
+          <div
+            v-if="favicon.svg"
+            class="flex flex-col items-center gap-1.5"
+          >
+            <img
+              :src="favicon.svg.url"
+              alt="SVG favicon preview"
+              width="48"
+              height="48"
+              class="size-12 rounded-sm object-contain"
+            >
+            <span class="font-mono text-xs text-muted">SVG</span>
           </div>
           <div
             v-for="png in favicon.pngs"
@@ -175,6 +200,15 @@ const faqItems = [
             label="Download favicon.ico"
             class="min-h-8.5"
             @click="downloadIco"
+          />
+          <UButton
+            v-if="favicon.svg"
+            variant="outline"
+            color="neutral"
+            icon="ph:download-simple-bold"
+            label="Download favicon.svg"
+            class="min-h-8.5"
+            @click="downloadSvg"
           />
           <UButton
             variant="outline"

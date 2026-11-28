@@ -41,6 +41,7 @@ async function takeFile(file: File | undefined) {
       previewUrl.value = null;
     }
     revokeImage(image.value);
+    image.value = null;
     image.value = await loadPaletteImage(file);
     previewUrl.value = URL.createObjectURL(file);
     palette.value = await extractPalette(image.value, colorCount.value);

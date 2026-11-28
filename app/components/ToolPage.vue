@@ -59,60 +59,87 @@ const faqId = `tool-faq-${useId()}`;
 
 <template>
   <div>
-    <UBreadcrumb
-      aria-label="Breadcrumb"
-      :items="breadcrumbItems"
-    />
+    <!-- Frosted Glass Tool Header -->
+    <header class="glass-panel glass-enter rounded-xl border p-5 sm:p-7">
+      <UBreadcrumb
+        aria-label="Breadcrumb"
+        :items="breadcrumbItems"
+      />
 
-    <h1 class="mt-4 text-balance text-3xl font-semibold tracking-tight text-highlighted">
-      {{ title }}
-    </h1>
-    <p class="mt-3 max-w-3xl text-base leading-relaxed text-pretty text-toned">
-      {{ intro }}
-    </p>
+      <div class="mt-4 flex items-start gap-3.5">
+        <div
+          v-if="currentGroup"
+          class="glass-well mt-0.5 hidden size-11 shrink-0 items-center justify-center rounded-xl border text-primary dark:text-primary-300 sm:flex"
+        >
+          <Icon
+            :name="currentGroup.icon"
+            aria-hidden="true"
+            class="size-5"
+          />
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 class="text-balance text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl">
+            {{ title }}
+          </h1>
+          <p class="mt-2.5 max-w-3xl text-base leading-relaxed text-pretty text-toned">
+            {{ intro }}
+          </p>
+        </div>
+      </div>
 
-    <nav
-      v-if="currentGroup && siblingTools.length > 1"
-      :aria-label="`${currentGroup.name} tools`"
-      class="mt-5 flex flex-wrap items-center gap-1.5 border-t border-default py-2.5"
-    >
-      <span class="mr-1.5 font-mono text-xs font-medium tracking-wider text-muted uppercase">
-        {{ currentGroup.name }}:
-      </span>
-      <UButton
-        v-for="item in siblingTools"
-        :key="item.slug"
-        :to="`/tools/${item.slug}`"
-        :aria-current="item.slug === currentTool?.slug ? 'page' : undefined"
-        class="min-h-8.5 transition-colors"
-        :color="item.slug === currentTool?.slug ? 'primary' : 'neutral'"
-        :variant="item.slug === currentTool?.slug ? 'subtle' : 'link'"
+      <nav
+        v-if="currentGroup && siblingTools.length > 1"
+        :aria-label="`${currentGroup.name} tools`"
+        class="mt-5 flex flex-wrap items-center gap-1.5 border-t border-default/80 pt-4"
       >
-        {{ item.name }}
-      </UButton>
-    </nav>
+        <span class="mr-1.5 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-muted">
+          <Icon
+            :name="currentGroup.icon"
+            aria-hidden="true"
+            class="size-3.5 text-primary dark:text-primary-300 sm:hidden"
+          />
+          {{ currentGroup.name }}:
+        </span>
+        <UButton
+          v-for="item in siblingTools"
+          :key="item.slug"
+          :to="`/tools/${item.slug}`"
+          :aria-current="item.slug === currentTool?.slug ? 'page' : undefined"
+          size="sm"
+          class="min-h-10 transition-colors"
+          :color="item.slug === currentTool?.slug ? 'primary' : 'neutral'"
+          :variant="item.slug === currentTool?.slug ? 'soft' : 'ghost'"
+        >
+          {{ item.name }}
+        </UButton>
+      </nav>
+    </header>
 
-    <div class="mt-6">
+    <!-- Tool Workspace -->
+    <div class="mt-6 sm:mt-8">
       <slot />
     </div>
 
+    <!-- Limits Callout -->
     <section
       v-if="limits?.length"
       :aria-labelledby="limitsId"
-      class="glass mt-10 rounded-xl border border-default p-4"
+      class="glass-soft mt-10 rounded-xl border p-5 sm:p-6"
     >
       <h2
         :id="limitsId"
-        class="flex items-center gap-2 text-sm font-semibold text-highlighted"
+        class="flex items-center gap-2.5 text-sm font-semibold text-highlighted"
       >
-        <Icon
-          name="ph:info-bold"
-          aria-hidden="true"
-          class="text-toned"
-        />
+        <span class="glass-well inline-flex size-7 items-center justify-center rounded-lg border text-primary dark:text-primary-300">
+          <Icon
+            name="ph:info-bold"
+            aria-hidden="true"
+            class="size-4"
+          />
+        </span>
         Limits
       </h2>
-      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-toned">
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-toned">
         <li
           v-for="limit in limits"
           :key="limit"
@@ -122,9 +149,11 @@ const faqId = `tool-faq-${useId()}`;
       </ul>
     </section>
 
-    <USeparator class="my-10" />
-
-    <section :aria-labelledby="faqId">
+    <!-- FAQ Glass Card -->
+    <section
+      :aria-labelledby="faqId"
+      class="glass-panel mt-6 rounded-xl border p-5 sm:p-6"
+    >
       <h2
         :id="faqId"
         class="text-lg font-semibold text-highlighted"
@@ -133,7 +162,7 @@ const faqId = `tool-faq-${useId()}`;
       </h2>
       <UAccordion
         :items="faq"
-        class="mt-4"
+        class="mt-3"
       />
     </section>
   </div>

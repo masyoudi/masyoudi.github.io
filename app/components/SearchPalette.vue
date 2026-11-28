@@ -69,9 +69,10 @@ watch(() => route.path, () => {
     <UButton
       color="neutral"
       variant="subtle"
-      icon="ph:magnifying-glass-bold"
+      icon="solar:magnifier-line-duotone"
       aria-label="Search tools and actions"
       class="px-1.5 sm:px-2"
+      size="md"
       @click="open = true"
     >
       <span class="hidden sm:inline">Search...</span>

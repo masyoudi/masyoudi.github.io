@@ -79,9 +79,9 @@ const props = withDefaults(defineProps<Props<IsRange>>(), {
   placeholder: 'DD/MM/YYYY',
   rangePlaceholder: 'DD/MM/YYYY - DD/MM/YYYY',
   creator: (value: Date) => value,
-  trailingIcon: 'lucide:calendar',
+  trailingIcon: 'ph:calendar-bold',
   clearable: true,
-  clearIcon: 'lucide:x',
+  clearIcon: 'ph:x-bold',
   disabled: false
 });
 const model = defineModel<TModel<IsRange>>();

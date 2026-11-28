@@ -54,8 +54,8 @@ function goToTools() {
           aria-labelledby="error-heading"
           class="mx-auto max-w-2xl py-12 sm:py-16"
         >
-          <div class="rounded-xl border border-default bg-elevated/40 p-6 sm:p-8">
-            <span class="inline-flex items-center rounded border border-accented bg-accented px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-toned uppercase">
+          <div class="glass-panel rounded-xl border p-6 sm:p-8">
+            <span class="glass-well inline-flex items-center rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-toned uppercase">
               HTTP {{ statusCode }}
             </span>
 
@@ -75,7 +75,7 @@ function goToTools() {
                 color="primary"
                 icon="ph:house-bold"
                 label="Back to home"
-                class="min-h-8.5 px-4"
+                class="min-h-11 px-4"
                 @click="goToHome"
               />
               <UButton
@@ -83,7 +83,7 @@ function goToTools() {
                 color="neutral"
                 icon="ph:squares-four-bold"
                 label="Browse all tools"
-                class="min-h-8.5 px-4"
+                class="min-h-11 px-4"
                 @click="goToTools"
               />
             </div>

@@ -8,21 +8,12 @@ import {
 import { copyToClipboard, readFromClipboard } from '~/utils/clipboard';
 
 const toast = useToast();
-const timezone = ref(getBrowserTimezone());
+const timezone = ref({ name: 'UTC', offsetFormatted: 'UTC+00:00' });
 
-// Live Clock Ticker
-const liveNow = ref(Date.now());
+// Live Clock Ticker (populated on client mount to avoid SSR hydration mismatches)
+const liveNow = ref<number | null>(null);
 const isLivePaused = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
-
-onMounted(() => {
-  timezone.value = getBrowserTimezone();
-  timer = setInterval(() => {
-    if (!isLivePaused.value) {
-      liveNow.value = Date.now();
-    }
-  }, 1000);
-});
 
 onUnmounted(() => {
   if (timer) {
@@ -41,35 +32,30 @@ function toggleLivePause() {
 const activeTab = ref<'to-date' | 'to-epoch'>('to-date');
 
 // Tab 1: Epoch to Date
-const timestampInput = ref(String(Math.floor(Date.now() / 1000)));
+const timestampInput = ref('');
 const forcedUnit = ref<TimestampUnit | 'auto'>('auto');
 
-const parsedDetails = computed<TimestampDetails | null>(() => {
+const parsedState = computed<{ details: TimestampDetails | null; error: string }>(() => {
   const val = timestampInput.value.trim();
   if (!val) {
-    return null;
+    return { details: null, error: '' };
   }
   try {
-    return parseTimestampInput(val, forcedUnit.value === 'auto' ? undefined : forcedUnit.value);
+    return {
+      details: parseTimestampInput(val, forcedUnit.value === 'auto' ? undefined : forcedUnit.value),
+      error: ''
+    };
   }
-  catch {
-    return null;
+  catch (err) {
+    return {
+      details: null,
+      error: err instanceof Error ? err.message : 'Invalid timestamp or date format.'
+    };
   }
 });
 
-const parsingError = computed(() => {
-  const val = timestampInput.value.trim();
-  if (!val) {
-    return '';
-  }
-  try {
-    parseTimestampInput(val, forcedUnit.value === 'auto' ? undefined : forcedUnit.value);
-    return '';
-  }
-  catch (err) {
-    return err instanceof Error ? err.message : 'Invalid timestamp or date format.';
-  }
-});
+const parsedDetails = computed(() => parsedState.value.details);
+const parsingError = computed(() => parsedState.value.error);
 
 function loadSample(unitType: 'seconds' | 'milliseconds' | 'iso') {
   if (unitType === 'seconds') {
@@ -112,7 +98,7 @@ const unitItems = [
 ];
 
 // Tab 2: Date to Epoch via DatePicker.vue & USelect
-const selectedCalendarDate = ref<Date | undefined>(new Date());
+const selectedCalendarDate = ref<Date | undefined>(undefined);
 const selectedHour = ref('12');
 const selectedMinute = ref('00');
 const selectedSecond = ref('00');
@@ -131,7 +117,18 @@ function initializeDateInput() {
 }
 
 onMounted(() => {
+  const now = Date.now();
+  timezone.value = getBrowserTimezone();
+  liveNow.value = now;
+  if (!timestampInput.value) {
+    timestampInput.value = String(Math.floor(now / 1000));
+  }
   initializeDateInput();
+  timer = setInterval(() => {
+    if (!isLivePaused.value) {
+      liveNow.value = Date.now();
+    }
+  }, 1000);
 });
 
 const dateToEpochDetails = computed<TimestampDetails | null>(() => {
@@ -238,29 +235,21 @@ const faqItems = [
     <!-- Live Clock Banner -->
     <section
       aria-label="Current Unix Timestamp"
-      class="glass-soft mb-8 rounded-xl border border-default p-4 sm:p-5"
+      class="glass-panel mb-8 rounded-xl border p-4 sm:p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span
-            class="relative flex size-2.5"
+            class="inline-flex size-2.5 rounded-full"
+            :class="isLivePaused ? 'bg-muted' : 'bg-success'"
             aria-hidden="true"
-          >
-            <span
-              v-if="!isLivePaused"
-              class="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75"
-            />
-            <span
-              class="relative inline-flex size-2.5 rounded-full"
-              :class="isLivePaused ? 'bg-muted' : 'bg-success'"
-            />
-          </span>
+          />
           <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">
             Current Epoch Time
           </h2>
           <span
             v-if="isLivePaused"
-            class="rounded bg-elevated px-1.5 py-0.5 font-mono text-2xs text-toned"
+            class="glass-well rounded px-1.5 py-0.5 font-mono text-2xs text-toned"
           >
             Paused
           </span>
@@ -271,9 +260,9 @@ const faqItems = [
             variant="outline"
             color="neutral"
             size="xs"
-            :icon="isLivePaused ? 'ph:pause-bold' : 'ph:play-bold'"
+            :icon="isLivePaused ? 'ph:play-bold' : 'ph:pause-bold'"
             :label="isLivePaused ? 'Resume' : 'Pause'"
-            class="min-h-8.5 px-2.5"
+            class="min-h-10 px-3"
             @click="toggleLivePause"
           />
           <UButton
@@ -282,14 +271,14 @@ const faqItems = [
             size="xs"
             icon="ph:arrow-down-bold"
             label="Inspect Now"
-            class="min-h-8.5 px-2.5"
+            class="min-h-10 px-3"
             @click="loadCurrentToInput"
           />
         </div>
       </div>
 
       <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="rounded-lg border border-default bg-elevated/50 p-3">
+        <div class="glass-well rounded-xl border p-3">
           <div class="flex items-baseline justify-between">
             <span class="font-mono text-xs text-muted">Seconds (10 digits)</span>
             <UButton
@@ -297,17 +286,18 @@ const faqItems = [
               color="neutral"
               size="xs"
               icon="ph:copy-simple-bold"
-              class="min-h-8.5 px-2 text-xs"
+              class="min-h-9 px-2 text-xs"
               label="Copy"
-              @click="copyToClipboard(String(Math.floor(liveNow / 1000)), 'Epoch seconds')"
+              :disabled="liveNow === null"
+              @click="liveNow !== null && copyToClipboard(String(Math.floor(liveNow / 1000)), 'Epoch seconds')"
             />
           </div>
           <p class="mt-1 font-mono text-xl font-bold tracking-tight text-highlighted">
-            {{ Math.floor(liveNow / 1000) }}
+            {{ liveNow !== null ? Math.floor(liveNow / 1000) : '...' }}
           </p>
         </div>
 
-        <div class="rounded-lg border border-default bg-elevated/50 p-3">
+        <div class="glass-well rounded-xl border p-3">
           <div class="flex items-baseline justify-between">
             <span class="font-mono text-xs text-muted">Milliseconds (13 digits)</span>
             <UButton
@@ -315,17 +305,18 @@ const faqItems = [
               color="neutral"
               size="xs"
               icon="ph:copy-simple-bold"
-              class="min-h-8.5 px-2 text-xs"
+              class="min-h-9 px-2 text-xs"
               label="Copy"
-              @click="copyToClipboard(String(liveNow), 'Epoch milliseconds')"
+              :disabled="liveNow === null"
+              @click="liveNow !== null && copyToClipboard(String(liveNow), 'Epoch milliseconds')"
             />
           </div>
           <p class="mt-1 font-mono text-xl font-bold tracking-tight text-highlighted">
-            {{ liveNow }}
+            {{ liveNow !== null ? liveNow : '...' }}
           </p>
         </div>
 
-        <div class="rounded-lg border border-default bg-elevated/50 p-3 sm:col-span-2 lg:col-span-1">
+        <div class="glass-well rounded-xl border p-3 sm:col-span-2 lg:col-span-1">
           <span class="font-mono text-xs text-muted">Your Browser Timezone</span>
           <p class="mt-1 font-mono text-sm font-semibold text-highlighted">
             {{ timezone.name }}
@@ -361,7 +352,7 @@ const faqItems = [
 
     <!-- TAB 1: TIMESTAMP TO DATE -->
     <div v-if="activeTab === 'to-date'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <label
             for="timestamp-field"
@@ -449,7 +440,7 @@ const faqItems = [
       >
         <section
           aria-label="Date Breakdown"
-          class="glass-soft rounded-xl border border-default p-4 sm:p-5"
+          class="glass-panel rounded-xl border p-4 sm:p-5"
         >
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-default pb-3">
             <div class="flex items-center gap-2">
@@ -622,7 +613,7 @@ const faqItems = [
 
     <!-- TAB 2: DATE TO TIMESTAMP -->
     <div v-else-if="activeTab === 'to-epoch'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <label class="text-sm font-medium text-highlighted">
             Select Calendar Date & Time
@@ -669,6 +660,7 @@ const faqItems = [
             <UFormField label="Date (DD/MM/YYYY)">
               <DatePicker
                 v-model="selectedCalendarDate"
+                size="lg"
                 trailing-icon="ph:calendar-bold"
                 clear-icon="ph:x-bold"
                 placeholder="DD/MM/YYYY"
@@ -737,7 +729,7 @@ const faqItems = [
       <!-- Generated Results -->
       <div
         v-if="dateToEpochDetails"
-        class="glass-soft mt-6 rounded-xl border border-default p-4 sm:p-5"
+        class="glass-panel mt-6 rounded-xl border p-4 sm:p-5"
       >
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-default pb-3">
           <h3 class="text-sm font-semibold text-highlighted">

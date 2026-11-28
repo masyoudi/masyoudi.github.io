@@ -57,12 +57,10 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: [
         '@vueuse/core',
-        '@vueuse/components',
         'chroma-js',
         'tailwind-variants',
         'theme-colors',
-        'xss',
-        'zod'
+        'xss'
       ]
     }
   },

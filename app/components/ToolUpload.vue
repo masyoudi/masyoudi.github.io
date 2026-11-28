@@ -35,6 +35,15 @@ watch(files, (list) => {
   }
   files.value = [];
 });
+function onReject(rejected: File[]) {
+  const name = rejected[0]?.name;
+  toast.add({
+    title: name ? `Unsupported file: ${name}` : 'Unsupported file type.',
+    description: props.description,
+    color: 'error',
+    icon: 'ph:x-circle-bold'
+  });
+}
 </script>
 
 <template>
@@ -47,5 +56,6 @@ watch(files, (list) => {
     :label="props.busy && props.busyLabel ? props.busyLabel : props.label"
     :description="props.description"
     class="mt-2 w-full"
+    @reject="onReject"
   />
 </template>

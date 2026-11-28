@@ -77,6 +77,7 @@ async function takeFile(file: File | undefined) {
   errorMessage.value = '';
   try {
     revokeImage(image.value);
+    image.value = null;
     revokeImage(result.value);
     result.value = null;
     image.value = await loadImageFile(file);

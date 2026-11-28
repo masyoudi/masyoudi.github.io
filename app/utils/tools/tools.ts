@@ -4,6 +4,7 @@ export interface ToolGroupInfo {
   id: ToolGroup;
   name: string;
   blurb: string;
+  icon: string;
 }
 
 export interface ToolEntry {
@@ -15,18 +16,18 @@ export interface ToolEntry {
 }
 
 export const toolGroups: ToolGroupInfo[] = [
-  { id: 'json', name: 'JSON', blurb: 'Validate JSON and turn it into code, or code back into JSON.' },
-  { id: 'encoding', name: 'Text Encoding', blurb: 'Encode text for transport and decode it back.' },
-  { id: 'inspect', name: 'Inspect & Test', blurb: 'Read tokens and test patterns before they reach production.' },
-  { id: 'media', name: 'Media', blurb: 'Shrink images before they reach the web.' }
+  { id: 'json', name: 'JSON', blurb: 'Validate JSON and turn it into code, or code back into JSON.', icon: 'ph:brackets-curly-bold' },
+  { id: 'encoding', name: 'Text Encoding', blurb: 'Encode text for transport, generate IDs, and create test strings.', icon: 'ph:hash-bold' },
+  { id: 'inspect', name: 'Inspect & Test', blurb: 'Decode tokens, inspect timestamps, and test patterns locally.', icon: 'ph:magnifying-glass-bold' },
+  { id: 'media', name: 'Media', blurb: 'Compress, resize, extract palettes, encode, and build favicons.', icon: 'ph:image-bold' }
 ];
 
 export const tools: ToolEntry[] = [
   {
     slug: 'json-to-typescript',
     name: 'JSON to TypeScript',
-    tagline: 'Paste JSON, get interfaces or types.',
-    description: 'Paste a JSON sample and get TypeScript declarations with your choice of interface or type, root name, and indentation. Empty arrays become unknown[] and null stays null, because a single sample cannot prove more.',
+    tagline: 'Paste JSON or a JS object, get interfaces or types.',
+    description: 'Paste a JSON or JavaScript object sample and get TypeScript declarations with your choice of interface or type, root name, and indentation. Empty arrays become unknown[] and null stays null, because a single sample cannot prove more.',
     group: 'json'
   },
   {
@@ -116,8 +117,8 @@ export const tools: ToolEntry[] = [
   {
     slug: 'favicon-generator',
     name: 'Favicon Generator',
-    tagline: 'One image to favicon.ico and touch icon.',
-    description: 'A generator that turns one image into a multi-size favicon.ico, an Apple touch icon, and the HTML snippet. Limits are listed on the page.',
+    tagline: 'One image or SVG to favicon.ico, SVG, and touch icon.',
+    description: 'A generator that turns an SVG or raster image into a multi-size favicon.ico, an Apple touch icon, an optional favicon.svg, and the HTML snippet. Limits are listed on the page.',
     group: 'media'
   },
   {

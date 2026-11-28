@@ -36,11 +36,38 @@ export function generateUuidV4(): string {
   return bytesToUuid(bytes);
 }
 
+let lastV7Timestamp = -1;
+let lastV7Counter = 0;
+
 export function generateUuidV7(customTimestampMs?: number): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
 
-  const timestamp = customTimestampMs ?? Date.now();
+  let timestamp: number;
+  let counter: number;
+
+  if (customTimestampMs !== undefined) {
+    timestamp = customTimestampMs;
+    counter = ((bytes[6]! & 0x0f) << 8) | bytes[7]!;
+  }
+  else {
+    const now = Date.now();
+    if (now <= lastV7Timestamp) {
+      lastV7Counter += 1;
+      if (lastV7Counter > 0x0fff) {
+        lastV7Timestamp += 1;
+        lastV7Counter = 0;
+      }
+      timestamp = lastV7Timestamp;
+    }
+    else {
+      lastV7Timestamp = now;
+      // Seed the 12-bit counter with top bit clear (RFC 9562 Section 6.2) for burst headroom
+      lastV7Counter = ((bytes[6]! & 0x07) << 8) | bytes[7]!;
+      timestamp = now;
+    }
+    counter = lastV7Counter;
+  }
 
   // 48-bit timestamp in milliseconds (RFC 9562 Section 5.7)
   bytes[0] = Math.floor(timestamp / 2 ** 40) & 0xff;
@@ -50,8 +77,9 @@ export function generateUuidV7(customTimestampMs?: number): string {
   bytes[4] = Math.floor(timestamp / 2 ** 8) & 0xff;
   bytes[5] = timestamp & 0xff;
 
-  // 4-bit version (0111 = 7) in bits 12-15 of time_hi_and_version
-  bytes[6] = (bytes[6]! & 0x0f) | 0x70;
+  // 4-bit version (0111 = 7) + 12-bit monotonic counter (rand_a)
+  bytes[6] = 0x70 | ((counter >> 8) & 0x0f);
+  bytes[7] = counter & 0xff;
 
   // 2-bit variant (10) in bits 6-7 of clock_seq_hi_and_reserved
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
@@ -121,8 +149,7 @@ export function generateBatchUuids(
       raw = generateUuidV4();
     }
     else if (version === 'v7') {
-      // Small micro-offset so v7 batch generated within same millisecond stays strictly ordered
-      raw = generateUuidV7(Date.now());
+      raw = generateUuidV7();
     }
     else {
       raw = generateNilUuid();

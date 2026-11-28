@@ -162,7 +162,7 @@ const faqItems = [
 
     <!-- TAB 1: GENERATE UUIDS -->
     <div v-if="activeTab === 'generate'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
           <h2 class="text-sm font-semibold text-highlighted">
             Generation Parameters
@@ -240,7 +240,7 @@ const faqItems = [
       <!-- Generated Results List -->
       <section
         aria-label="Generated UUIDs"
-        class="glass-soft mt-6 rounded-xl border border-default p-4 sm:p-5"
+        class="glass-panel mt-6 rounded-xl border p-4 sm:p-5"
       >
         <div class="mb-3 flex items-baseline justify-between border-b border-default pb-2.5">
           <span class="font-mono text-xs font-medium text-muted">
@@ -276,7 +276,7 @@ const faqItems = [
 
     <!-- TAB 2: INSPECT UUID -->
     <div v-else-if="activeTab === 'inspect'">
-      <div class="glass-soft rounded-xl border border-default p-4 sm:p-5">
+      <div class="glass-panel rounded-xl border p-4 sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <label
             for="uuid-inspect-field"
@@ -360,7 +360,7 @@ const faqItems = [
       >
         <section
           aria-label="UUID Details"
-          class="glass-soft rounded-xl border border-default p-4 sm:p-5"
+          class="glass-panel rounded-xl border p-4 sm:p-5"
         >
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-default pb-3">
             <div class="flex items-center gap-2">

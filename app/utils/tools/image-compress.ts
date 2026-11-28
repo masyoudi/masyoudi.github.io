@@ -226,8 +226,12 @@ export async function compressImage(image: LoadedImage, options: CompressOptions
   return renderExact(image, width, height, options.format, options.quality);
 }
 
-export function revokeImage(image: Pick<LoadedImage, 'url'> | Pick<CompressResult, 'url'> | null): void {
-  if (image) {
-    URL.revokeObjectURL(image.url);
+export function revokeImage(image: Pick<LoadedImage, 'url' | 'bitmap'> | Pick<CompressResult, 'url'> | null): void {
+  if (!image) {
+    return;
+  }
+  URL.revokeObjectURL(image.url);
+  if ('bitmap' in image) {
+    image.bitmap.close();
   }
 }

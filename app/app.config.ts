@@ -64,19 +64,38 @@ export default defineAppConfig({
         },
         {
           color: ['primary', 'secondary', 'success', 'warning', 'error', 'danger'],
+          variant: ['solid'],
           class: 'dark:text-default'
         }
-      ]
+      ],
+      defaultVariants: {
+        size: 'lg'
+      }
     },
     card: {
+      slots: {
+        root: 'rounded-xl'
+      },
       compoundVariants: [
         {
           variant: 'outline',
           class: {
-            root: 'glass-soft bg-(--glass-bg-soft) backdrop-blur-md'
+            root: 'glass-panel bg-(--glass-bg-panel) ring-0 border border-(--glass-border-outer)'
           }
         }
       ]
+    },
+    checkbox: {
+      defaultVariants: {
+        size: 'lg'
+      }
+    },
+    accordion: {
+      slots: {
+        item: 'border-b border-default/80 last:border-b-0',
+        trigger: 'min-h-11 py-3.5 text-highlighted hover:text-primary dark:hover:text-primary-300 transition-colors',
+        body: 'text-toned leading-relaxed pb-4'
+      }
     },
     formField: {
       slots: {
@@ -85,9 +104,8 @@ export default defineAppConfig({
     },
     fileUpload: {
       slots: {
-        // Same glass form as the card, so twMerge drops the stock `bg-default`; the description
-        // is toned instead of muted because muted cannot stay AA on a translucent surface.
-        base: 'border-accented glass-soft bg-(--glass-bg-soft) backdrop-blur-md border-dashed',
+        // Same glass system as cards so dropzones feel integrated into the frosted canvas.
+        base: 'rounded-xl border-accented glass-panel bg-(--glass-bg-panel) border-dashed transition-colors hover:border-primary/60',
         description: 'text-toned mt-1'
       }
     },
@@ -96,36 +114,48 @@ export default defineAppConfig({
         {
           overlay: true,
           class: {
-            content: 'ring-0 dark:ring-1 rounded-xl',
-            overlay: 'bg-black/20 dark:bg-slate-800/20 backdrop-blur-sm'
+            content: 'bg-default ring-1 ring-default shadow-xl rounded-xl',
+            overlay: 'bg-slate-950/25 dark:bg-slate-950/55 backdrop-blur-md'
           }
         }
       ]
     },
     popover: {
       slots: {
-        content: 'glass bg-(--glass-bg) backdrop-blur-md rounded-lg'
+        content: 'bg-default ring-1 ring-default shadow-lg rounded-xl'
       }
     },
     input: {
       slots: {
-        base: 'placeholder:text-muted'
+        base: 'bg-default placeholder:text-muted'
       },
       variants: {
         variant: {
-          outline: 'focus-visible:ring-1'
+          outline: 'bg-default focus-visible:ring-2'
         }
       },
       compoundVariants: [
         {
           variant: 'outline',
-          class: 'focus-visible:ring-1'
+          class: 'bg-default focus-visible:ring-2'
         }
-      ]
+      ],
+      defaultVariants: {
+        size: 'lg'
+      }
     },
     select: {
       slots: {
-        base: 'placeholder:text-muted'
+        base: 'bg-default placeholder:text-muted',
+        content: 'bg-default ring-1 ring-default shadow-lg rounded-lg'
+      },
+      variants: {
+        variant: {
+          outline: 'bg-default hover:bg-elevated'
+        }
+      },
+      defaultVariants: {
+        size: 'lg'
       }
     },
     radioGroup: {
@@ -177,11 +207,11 @@ export default defineAppConfig({
     },
     textarea: {
       slots: {
-        base: 'placeholder:text-muted'
+        base: 'bg-default placeholder:text-muted'
       },
       compoundVariants: [
         {
-          class: 'focus-visible:ring-1'
+          class: 'bg-default focus-visible:ring-2'
         }
       ]
     }
